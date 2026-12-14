@@ -1,12 +1,8 @@
 package com.suru.dayplanner;
 
-import android.content.ComponentName;
-import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
-import android.provider.Settings;
-import android.text.TextUtils;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -21,8 +17,6 @@ import java.util.Set;
 
 @CapacitorPlugin(name = "AppLauncher")
 public class AppLauncherPlugin extends Plugin {
-    private static final String PREFS = "SuruFocusPrefs";
-
     @PluginMethod
     public void listApps(PluginCall call) {
         try {
@@ -76,78 +70,4 @@ public class AppLauncherPlugin extends Plugin {
         }
     }
 
-    @PluginMethod
-    public void getFocusStatus(PluginCall call) {
-        JSObject result = new JSObject();
-        result.put("accessibilityEnabled", isBlockerEnabled());
-        result.put("active", getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("active", false));
-        call.resolve(result);
-    }
 
-    @PluginMethod
-    public void openAccessibilitySettings(PluginCall call) {
-        try {
-            Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            getContext().startActivity(intent);
-            call.resolve();
-        } catch (Exception e) {
-            call.reject("Could not open Accessibility settings: " + e.getMessage());
-        }
-    }
-
-    @PluginMethod
-    public void startFocus(PluginCall call) {
-        if (!isBlockerEnabled()) {
-            call.reject("Enable Suru Day Planner in Android Accessibility settings first.");
-            return;
-        }
-        JSArray packages = call.getArray("allowedPackages");
-        if (packages == null || packages.length() == 0) {
-            call.reject("Choose at least one allowed app.");
-            return;
-        }
-        try {
-            Set<String> allowed = new HashSet<>();
-            for (int i = 0; i < packages.length(); i++) {
-                String value = packages.optString(i, "");
-                if (!TextUtils.isEmpty(value)) allowed.add(value);
-            }
-            long endAt = call.getData().optLong("endAt", 0L);
-            if (endAt <= System.currentTimeMillis()) {
-                call.reject("Choose a valid focus duration.");
-                return;
-            }
-            getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                .putStringSet("allowed_packages", allowed)
-                .putLong("end_at", endAt)
-                .putBoolean("active", true)
-                .apply();
-            JSObject result = new JSObject();
-            result.put("active", true);
-            call.resolve(result);
-        } catch (Exception e) {
-            call.reject("Could not start focus protection: " + e.getMessage());
-        }
-    }
-
-    @PluginMethod
-    public void stopFocus(PluginCall call) {
-        getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putBoolean("active", false).remove("end_at").apply();
-        call.resolve();
-    }
-
-    private boolean isBlockerEnabled() {
-        String enabled = Settings.Secure.getString(
-            getContext().getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        if (TextUtils.isEmpty(enabled)) return false;
-        String component = new ComponentName(getContext(), AppBlockerAccessibilityService.class).flattenToString();
-        TextUtils.SimpleStringSplitter splitter = new TextUtils.SimpleStringSplitter(':');
-        splitter.setString(enabled);
-        while (splitter.hasNext()) {
-            if (component.equalsIgnoreCase(splitter.next())) return true;
-        }
-        return false;
-    }
-}
