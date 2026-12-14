@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Suru Day Planner</string>
+    <string name="title_activity_main">Suru Day Planner</string>
     <string name="app_blocker_accessibility_description">Checks which app is currently open so Focus Mode can block apps outside your selected allowlist. It does not read screen text.</string>
 </resources>
