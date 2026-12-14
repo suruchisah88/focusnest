@@ -82,15 +82,20 @@ jobs:
           p = Path('android/app/build.gradle')
           s = p.read_text()
           if re.search(r'\btargetSdkVersion\s+', s):
-              s = re.sub(r'\btargetSdkVersion\s+[^\s]+', 'targetSdkVersion 35', s, count=1)
+              s = re.sub(r'\btargetSdkVersion\s+[^\s]+', 'targetSdkVersion 33', s, count=1)
           elif re.search(r'\bminSdkVersion\s+[^\n]+', s):
-              s = re.sub(r'(\bminSdkVersion\s+[^\n]+)', r'\1\n            targetSdkVersion 35', s, count=1)
+              s = re.sub(r'(\bminSdkVersion\s+[^\n]+)', r'\1\n            targetSdkVersion 33', s, count=1)
           else:
               raise SystemExit('Could not find minSdkVersion in android/app/build.gradle')
+          vc = re.search(r'\\bversionCode\\s+(\\d+)', s)
+          if vc:
+              s = s[:vc.start(1)] + '1002' + s[vc.end(1):]
+          else:
+              raise SystemExit('Could not find versionCode in android/app/build.gradle')
           p.write_text(s)
-          if 'targetSdkVersion 35' not in s:
-              raise SystemExit('Failed to set targetSdkVersion 35')
-          print('Configured targetSdkVersion 35')
+          if 'targetSdkVersion 33' not in s:
+              raise SystemExit('Failed to set targetSdkVersion 33')
+          print('Configured targetSdkVersion 33')
           PY
           grep -nE 'minSdkVersion|targetSdkVersion' android/app/build.gradle
 
@@ -148,6 +153,7 @@ jobs:
           "$APKANALYZER" manifest application-id "$APK"
           "$APKANALYZER" manifest min-sdk "$APK"
           "$APKANALYZER" manifest target-sdk "$APK"
+          "$APKANALYZER" manifest version-code "$APK"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort | tail -n 1)"
           "$APKSIGNER" verify --verbose --print-certs "$APK"
 
