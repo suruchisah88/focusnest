@@ -111,37 +111,7 @@ jobs:
         working-directory: source
         run: |
           mkdir -p android/app/src/main/java/com/suru/dayplanner
-          cp native/android/app/src/main/java/com/suru/dayplanner/*.java android/app/src/main/java/com/suru/dayplanner/
-
-      - name: Install native Focus Protection components
-        working-directory: source
-        run: |
-          cp -R native/android/app/src/main/res/. android/app/src/main/res/
-          python3 - <<'PY'
-          import xml.etree.ElementTree as ET
-          from pathlib import Path
-          p = Path('android/app/src/main/AndroidManifest.xml')
-          ET.register_namespace('android', 'http://schemas.android.com/apk/res/android')
-          ns = '{http://schemas.android.com/apk/res/android}'
-          tree = ET.parse(p)
-          root = tree.getroot()
-          queries = root.find('queries')
-          if queries is None:
-              queries = ET.Element('queries')
-              app = root.find('application')
-              root.insert(list(root).index(app), queries)
-          intent = ET.SubElement(queries, 'intent')
-          ET.SubElement(intent, 'action', {ns+'name':'android.intent.action.MAIN'})
-          ET.SubElement(intent, 'category', {ns+'name':'android.intent.category.LAUNCHER'})
-          app = root.find('application')
-          service = ET.SubElement(app, 'service', {ns+'name':'.AppBlockerAccessibilityService', ns+'permission':'android.permission.BIND_ACCESSIBILITY_SERVICE', ns+'exported':'true', ns+'label':'Suru Focus Protection'})
-          filt = ET.SubElement(service, 'intent-filter')
-          ET.SubElement(filt, 'action', {ns+'name':'android.accessibilityservice.AccessibilityService'})
-          ET.SubElement(service, 'meta-data', {ns+'name':'android.accessibilityservice', ns+'resource':'@xml/app_blocker_accessibility_service'})
-          ET.SubElement(app, 'activity', {ns+'name':'.AppBlockedActivity', ns+'exported':'false', ns+'excludeFromRecents':'true', ns+'theme':'@android:style/Theme.Material.Light.NoActionBar'})
-          ET.indent(tree, space='    ')
-          tree.write(p, encoding='utf-8', xml_declaration=True)
-          PY
+          cp native/android/app/src/main/java/com/suru/dayplanner/AppLauncherPlugin.java android/app/src/main/java/com/suru/dayplanner/
 
       - name: Sync Android project
         working-directory: source
