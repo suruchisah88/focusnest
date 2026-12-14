@@ -95,7 +95,15 @@ jobs:
           p.write_text(s)
           if 'targetSdkVersion 33' not in s:
               raise SystemExit('Failed to set targetSdkVersion 33')
-          print('Configured targetSdkVersion 33')
+          app_id = 'com.suru.dayplannerfresh'
+          s, changed = re.subn(r'applicationId\\s+"[^"]+"', f'applicationId "{app_id}"', s, count=1)
+          if changed != 1:
+              raise SystemExit('Could not set fresh applicationId')
+          vc = re.search(r'\\bversionCode\\s*=?\\s*(\\d+)', s)
+          if vc:
+              s = s[:vc.start(1)] + '1003' + s[vc.end(1):]
+          p.write_text(s)
+          print(f'Configured targetSdkVersion 33 and applicationId {app_id}, versionCode 1003')
           PY
           grep -nE 'minSdkVersion|targetSdkVersion' android/app/build.gradle
 
