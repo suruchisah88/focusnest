@@ -37,6 +37,7 @@ jobs:
       - name: Apply Focus Protection app and native sources
         run: |
           python3 apply-focus-protection.py source && python3 apply-calendar-theme.py source && python3 apply-home-dashboard.py source
+          python3 fix-blank-screen.py source
           mkdir -p source/native/android/app/src/main/java/com/suru/dayplanner
           cp native/android/app/src/main/java/com/suru/dayplanner/AppLauncherPlugin.java source/native/android/app/src/main/java/com/suru/dayplanner/
 
