@@ -48,7 +48,8 @@ if old_tick not in s: raise SystemExit("Could not find focus timer completion ha
 s = s.replace(old_tick, new_tick)
 
 # Replace the timer with a focus/break cycle that never restricts other apps.
-ticker = r'''function startFocusTicker(){
+ticker = r'''window.suruFocusPhase=localStorage.getItem('suru-focus-phase')||'focus';
+function startFocusTicker(){
  if(focusTick) clearInterval(focusTick);
  const tick=()=>{
   const left=Math.max(0,Math.ceil((focusEndAt-Date.now())/1000));
