@@ -20,7 +20,7 @@ focus = r'''function focusPage(){
  return heading('Make time for what matters.','Choose your own focus and break lengths. Suru provides a calm timer; it does not lock or restrict other phone apps.')+
  '<section class="panel"><div class="eyebrow">YOUR FOCUS CYCLE</div><div style="text-align:center;padding:18px 0"><div id="focus-phase" class="eyebrow">'+(active?(phase==='focus'?'FOCUS TIME':'BREAK TIME'):'READY WHEN YOU ARE')+'</div><div id="focus-clock" style="font-size:clamp(48px,12vw,72px);font-weight:800;letter-spacing:-3px;color:#385b40;font-variant-numeric:tabular-nums">'+mm+':'+ss+'</div><p class="sub">'+(active?(phase==='focus'?'Stay with your chosen task.':'Enjoy your break.'):'Set your timings and start when ready.')+'</p></div>'+
  '<div class="list-grid"><label class="field">Focus minutes<input id="focus-minutes" class="control" type="number" min="1" max="240" value="'+fm+'" '+(active?'disabled':'')+'></label><label class="field">Break minutes<input id="break-minutes" class="control" type="number" min="1" max="60" value="'+bm+'" '+(active?'disabled':'')+'></label></div>'+
- '<label style="display:flex;gap:9px;align-items:center;margin:12px 0;font-size:12px"><input id="focus-repeat" type="checkbox" '' '+(active?'disabled':'')+'> Ask before starting each next focus session</label>'+
+ '<label style="display:flex;gap:9px;align-items:center;margin:12px 0;font-size:12px"><input id="focus-repeat" type="checkbox" '+(active?'disabled':'')+'> Ask before starting each next focus session</label>'+
  '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn primary" id="focus-start" '+(active?'disabled':'')+'>Start focus</button><button class="btn soft" id="focus-stop" '+(active?'':'disabled')+'>End session</button></div></section>'+
  '<section class="panel"><div class="eyebrow">A GENTLE REMINDER</div><p class="sub" style="line-height:1.7">During focus, Suru shows your timer and a distraction-free screen. During breaks, take a pause or open the apps you choose. Android does not let an ordinary app hide or block other apps without special device-management privileges, so you can still switch apps whenever you want.</p></section>'
 }
@@ -82,6 +82,7 @@ function startFocusTicker(){
  focusTick=setInterval(tick,1000);
 }'''
 
+s += "\n" + ticker + "\n"
 app.write_text(s, encoding="utf-8")
 (root / "www" / "app.js").write_text(s, encoding="utf-8")
 print("Patched Focus Mode app.js")
