@@ -38,9 +38,7 @@ jobs:
         run: |
           python3 apply-focus-protection.py source && python3 apply-calendar-theme.py source && python3 apply-home-dashboard.py source
           mkdir -p source/native/android/app/src/main/java/com/suru/dayplanner
-          mkdir -p source/native/android/app/src/main/res
-          cp -R native/android/app/src/main/java/com/suru/dayplanner/. source/native/android/app/src/main/java/com/suru/dayplanner/
-          cp -R native/android/app/src/main/res/. source/native/android/app/src/main/res/
+          cp native/android/app/src/main/java/com/suru/dayplanner/AppLauncherPlugin.java source/native/android/app/src/main/java/com/suru/dayplanner/
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -101,9 +99,9 @@ jobs:
               raise SystemExit('Could not set fresh applicationId')
           vc = re.search(r'\bversionCode\s*=?\s*(\d+)', s)
           if vc:
-              s = s[:vc.start(1)] + '1003' + s[vc.end(1):]
+              s = s[:vc.start(1)] + '1004' + s[vc.end(1):]
           p.write_text(s)
-          print(f'Configured targetSdkVersion 33 and applicationId {app_id}, versionCode 1003')
+          print(f'Configured targetSdkVersion 33 and applicationId {app_id}, versionCode 1004')
           PY
           grep -nE 'minSdkVersion|targetSdkVersion' android/app/build.gradle
 
