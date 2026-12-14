@@ -6,8 +6,8 @@ app = root / "app.js"
 s = app.read_text(encoding="utf-8")
 
 # Do not make the entire planner depend on fetching remote ES modules at startup.
-s = re.sub(r"^import \\{ createClient \\} from 'https://esm\\.sh/@supabase/supabase-js@2'\\n", "", s, count=1, flags=re.M)
-s = re.sub(r"^import \\{ registerPlugin \\} from 'https://esm\\.sh/@capacitor/core@7\\.4\\.3'\\n", "", s, count=1, flags=re.M)
+s = re.sub("import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'\\n", "", s, count=1, flags=re.M)
+s = re.sub("import { registerPlugin } from 'https://esm.sh/@capacitor/core@7.4.3'\\n", "", s, count=1, flags=re.M)
 
 bootstrap = """let createClient = null;
 async function loadSupabaseClient(){
