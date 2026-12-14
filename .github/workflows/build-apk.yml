@@ -40,6 +40,7 @@ jobs:
           python3 fix-blank-screen.py source
           mkdir -p source/native/android/app/src/main/java/com/suru/dayplanner
           cp native/android/app/src/main/java/com/suru/dayplanner/AppLauncherPlugin.java source/native/android/app/src/main/java/com/suru/dayplanner/
+          node --check source/app.js
 
       - name: Setup Node
         uses: actions/setup-node@v4
