@@ -5,10 +5,8 @@ root = Path(sys.argv[1])
 app = root / "app.js"
 s = app.read_text(encoding="utf-8")
 
-# Do not make the entire planner depend on fetching remote ES modules at startup.
-s = s.replace("import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'\\n", "")
-s = s.replace("import { registerPlugin } from 'https://esm.sh/@capacitor/core@7.4.3'\\n", "")
-
+# Remove optional remote-module imports from startup; load them only when the feature is used.
+s = "\\n".join(line for line in s.splitlines() if not line.startswith("import { createClient }") and not line.startswith("import { registerPlugin }")) + "\\n"
 bootstrap = """let createClient = null;
 async function loadSupabaseClient(){
  if(createClient) return createClient;
