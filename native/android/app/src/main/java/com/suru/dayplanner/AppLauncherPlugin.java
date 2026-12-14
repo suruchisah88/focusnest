@@ -69,5 +69,4 @@ public class AppLauncherPlugin extends Plugin {
             call.reject("Could not open this app: " + e.getMessage());
         }
     }
-
-
+}
