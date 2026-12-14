@@ -32,7 +32,7 @@ jobs:
 
       - name: Apply Focus Protection app and native sources
         run: |
-          python3 apply-focus-protection.py source
+          python3 apply-focus-protection.py source\n          python3 apply-calendar-theme.py source
           mkdir -p source/native/android/app/src/main/java/com/suru/dayplanner
           mkdir -p source/native/android/app/src/main/res
           cp -R native/android/app/src/main/java/com/suru/dayplanner/. source/native/android/app/src/main/java/com/suru/dayplanner/
