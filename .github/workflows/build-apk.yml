@@ -1,0 +1,63 @@
+name: Build Suru Day Planner APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          unzip -q suru-day-planner-focus-apk-builder.zip -d source
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        working-directory: source
+        run: npm install
+
+      - name: Create Android project
+        working-directory: source
+        run: npx cap add android
+
+      - name: Add native launcher
+        working-directory: source
+        run: |
+          mkdir -p android/app/src/main/java/com/suru/dayplanner
+          cp native/android/app/src/main/java/com/suru/dayplanner/*.java android/app/src/main/java/com/suru/dayplanner/
+
+      - name: Sync Android project
+        working-directory: source
+        run: npx cap sync android
+
+      - name: Build APK
+        working-directory: source/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: suru-day-planner-apk
+          path: source/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
