@@ -32,7 +32,9 @@ jobs:
         uses: android-actions/setup-android@v4
       - name: Install dependencies
         working-directory: source
-        run: npm install
+        run: |
+          npm install
+          npm install -D typescript
 
       - name: Create Android project
         working-directory: source
