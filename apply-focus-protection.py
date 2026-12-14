@@ -48,45 +48,38 @@ if old_tick not in s: raise SystemExit("Could not find focus timer completion ha
 s = s.replace(old_tick, new_tick)
 
 # Replace the timer with a focus/break cycle that never restricts other apps.
-ticker = r'''
-def startFocusTicker():
-    global focusTick
-    if focusTick:
-        clearInterval(focusTick)
-    def tick():
-        global focusEndAt, focusTick
-        left = max(0, math.ceil((focusEndAt - Date.now()) / 1000))
-        clock = document.getElementById('focus-clock')
-        if clock:
-            clock.textContent = str(math.floor(left / 60)).zfill(2) + ':' + str(left % 60).zfill(2)
-        if left > 0:
-            return
-        phase = window.suruFocusPhase or 'focus'
-        if phase == 'focus':
-            window.suruFocusPhase = 'break'
-            duration = max(1, int(localStorage.getItem('suru-break-minutes') or '5'))
-            toast('Focus complete. Break time!')
-        else:
-            repeat = localStorage.getItem('suru-focus-repeat') != 'false'
-            if not repeat:
-                focusEndAt = 0
-                localStorage.removeItem('suru-focus-end')
-                localStorage.removeItem('suru-focus-phase')
-                clearInterval(focusTick)
-                focusTick = None
-                toast('Break complete. Well done!')
-                if page == 'Focus Mode': render()
-                return
-            window.suruFocusPhase = 'focus'
-            duration = max(1, int(localStorage.getItem('suru-focus-minutes') or '45'))
-            toast('Break complete. Back to focus!')
-        focusEndAt = Date.now() + duration * 60000
-        localStorage.setItem('suru-focus-phase', window.suruFocusPhase)
-        localStorage.setItem('suru-focus-end', String(focusEndAt))
-        if page == 'Focus Mode': render()
-        startFocusTicker()
-    focusTick = setInterval(tick, 1000)
-'''
+ticker = r'''function startFocusTicker(){
+ if(focusTick) clearInterval(focusTick);
+ const tick=()=>{
+  const left=Math.max(0,Math.ceil((focusEndAt-Date.now())/1000));
+  const clock=document.getElementById('focus-clock');
+  if(clock) clock.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+  if(left>0) return;
+  const phase=window.suruFocusPhase||'focus';
+  if(phase==='focus'){
+   window.suruFocusPhase='break';
+   toast('Focus complete. Break time!');
+  }else{
+   const repeat=localStorage.getItem('suru-focus-repeat')!=='false';
+   if(!repeat){
+    focusEndAt=0;localStorage.removeItem('suru-focus-end');localStorage.removeItem('suru-focus-phase');
+    clearInterval(focusTick);focusTick=null;toast('Break complete. Well done!');
+    if(page==='Focus Mode') render();
+    return;
+   }
+   window.suruFocusPhase='focus';
+   toast('Break complete. Back to focus!');
+  }
+  const nextDuration=window.suruFocusPhase==='break'
+   ? Math.max(1,Number(localStorage.getItem('suru-break-minutes'))||5)
+   : Math.max(1,Number(localStorage.getItem('suru-focus-minutes'))||45);
+  focusEndAt=Date.now()+nextDuration*60000;
+  localStorage.setItem('suru-focus-phase',window.suruFocusPhase);
+  localStorage.setItem('suru-focus-end',String(focusEndAt));
+  if(page==='Focus Mode') render();
+ };
+ focusTick=setInterval(tick,1000);
+}'''
 
 app.write_text(s, encoding="utf-8")
 (root / "www" / "app.js").write_text(s, encoding="utf-8")
