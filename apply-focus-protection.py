@@ -16,11 +16,11 @@ end = s.index("function analyticsPage(){", start)
 focus = r'''function focusPage(){
  const remaining=Math.max(0,Math.ceil((focusEndAt-Date.now())/1000)),mm=String(Math.floor(remaining/60)).padStart(2,'0'),ss=String(remaining%60).padStart(2,'0');
  const phase=window.suruFocusPhase||'focus',active=focusEndAt>Date.now();
- const fm=localStorage.getItem('suru-focus-minutes')||'45',bm=localStorage.getItem('suru-break-minutes')||'5',repeat=false;
+ const fm=localStorage.getItem('suru-focus-minutes')||'45',bm=localStorage.getItem('suru-break-minutes')||'5';
  return heading('Make time for what matters.','Choose your own focus and break lengths. Suru provides a calm timer; it does not lock or restrict other phone apps.')+
  '<section class="panel"><div class="eyebrow">YOUR FOCUS CYCLE</div><div style="text-align:center;padding:18px 0"><div id="focus-phase" class="eyebrow">'+(active?(phase==='focus'?'FOCUS TIME':'BREAK TIME'):'READY WHEN YOU ARE')+'</div><div id="focus-clock" style="font-size:clamp(48px,12vw,72px);font-weight:800;letter-spacing:-3px;color:#385b40;font-variant-numeric:tabular-nums">'+mm+':'+ss+'</div><p class="sub">'+(active?(phase==='focus'?'Stay with your chosen task.':'Enjoy your break.'):'Set your timings and start when ready.')+'</p></div>'+
  '<div class="list-grid"><label class="field">Focus minutes<input id="focus-minutes" class="control" type="number" min="1" max="240" value="'+fm+'" '+(active?'disabled':'')+'></label><label class="field">Break minutes<input id="break-minutes" class="control" type="number" min="1" max="60" value="'+bm+'" '+(active?'disabled':'')+'></label></div>'+
- '<label style="display:flex;gap:9px;align-items:center;margin:12px 0;font-size:12px"><input id="focus-repeat" type="checkbox" '+(active?'disabled':'')+'> Ask before starting each next focus session</label>'+
+ 
  '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn primary" id="focus-start" '+(active?'disabled':'')+'>Start focus</button><button class="btn soft" id="focus-stop" '+(active?'':'disabled')+'>End session</button></div></section>'+
  '<section class="panel"><div class="eyebrow">A GENTLE REMINDER</div><p class="sub" style="line-height:1.7">During focus, Suru shows your timer and a distraction-free screen. During breaks, take a pause or open the apps you choose. Android does not let an ordinary app hide or block other apps without special device-management privileges, so you can still switch apps whenever you want.</p></section>'
 }
@@ -36,7 +36,7 @@ old_wire = """ $('#save-focus-apps')?.addEventListener('click',()=>{focusPrefs=[
  document.querySelectorAll('[data-launch-app]').forEach(b=>b.onclick=async()=>{try{await AppLauncher.launch({packageName:b.dataset.launchApp})}catch(e){toast(e?.message||'App not installed or could not be opened')}})
  $('#focus-start')?.addEventListener('click',()=>{let mins=Math.min(240,Math.max(1,Number($('#focus-minutes').value)||25));focusEndAt=Date.now()+mins*60000;localStorage.setItem('suru-focus-end',String(focusEndAt));render();startFocusTicker()})
  $('#focus-stop')?.addEventListener('click',()=>{focusEndAt=0;localStorage.removeItem('suru-focus-end');if(focusTick)clearInterval(focusTick);render();toast('Focus session ended')})"""
-new_wire = """ $('#focus-start')?.addEventListener('click',()=>{const mins=Math.min(240,Math.max(1,Number($('#focus-minutes').value)||45)),brk=Math.min(60,Math.max(1,Number($('#break-minutes').value)||5)),repeat=$('#focus-repeat').checked;localStorage.setItem('suru-focus-minutes',String(mins));localStorage.setItem('suru-break-minutes',String(brk));localStorage.setItem('suru-focus-repeat',String(repeat));window.suruFocusPhase='focus';focusEndAt=Date.now()+mins*60000;localStorage.setItem('suru-focus-phase','focus');localStorage.setItem('suru-focus-end',String(focusEndAt));render();startFocusTicker();toast('Focus timer started')})
+new_wire = """ $('#focus-start')?.addEventListener('click',()=>{const mins=Math.min(240,Math.max(1,Number($('#focus-minutes').value)||45)),brk=Math.min(60,Math.max(1,Number($('#break-minutes').value)||5));localStorage.setItem('suru-focus-minutes',String(mins));localStorage.setItem('suru-break-minutes',String(brk));window.suruFocusPhase='focus';focusEndAt=Date.now()+mins*60000;localStorage.setItem('suru-focus-phase','focus');localStorage.setItem('suru-focus-end',String(focusEndAt));render();startFocusTicker();toast('Focus timer started')})
  $('#focus-stop')?.addEventListener('click',()=>{focusEndAt=0;localStorage.removeItem('suru-focus-end');localStorage.removeItem('suru-focus-phase');if(focusTick)clearInterval(focusTick);render();toast('Focus session ended')})"""
 
 if old_wire not in s: raise SystemExit("Could not find Focus Mode event handlers")
@@ -49,6 +49,15 @@ s = s.replace(old_tick, new_tick)
 
 # Replace the timer with a focus/break cycle that never restricts other apps.
 ticker = r'''window.suruFocusPhase=localStorage.getItem('suru-focus-phase')||'focus';
+function beginSuruFocusSession(){
+ const mins=Math.min(240,Math.max(1,Number(localStorage.getItem('suru-focus-minutes'))||45));
+ window.suruFocusPhase='focus';
+ focusEndAt=Date.now()+mins*60000;
+ localStorage.setItem('suru-focus-phase','focus');
+ localStorage.setItem('suru-focus-end',String(focusEndAt));
+ if(page==='Focus Mode') render();
+ startFocusTicker();
+}
 function startFocusTicker(){
  if(focusTick) clearInterval(focusTick);
  const tick=()=>{
@@ -56,28 +65,25 @@ function startFocusTicker(){
   const clock=document.getElementById('focus-clock');
   if(clock) clock.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
   if(left>0) return;
-  const phase=window.suruFocusPhase||'focus';
-  if(phase==='focus'){
+  if((window.suruFocusPhase||'focus')==='focus'){
    window.suruFocusPhase='break';
+   const breakMins=Math.max(1,Number(localStorage.getItem('suru-break-minutes'))||5);
+   focusEndAt=Date.now()+breakMins*60000;
+   localStorage.setItem('suru-focus-phase','break');
+   localStorage.setItem('suru-focus-end',String(focusEndAt));
    toast('Focus complete. Break time!');
-  }else{
-   const repeat=localStorage.getItem('suru-focus-repeat')!=='false';
-   if(true){
-    focusEndAt=0;localStorage.removeItem('suru-focus-end');localStorage.removeItem('suru-focus-phase');
-    clearInterval(focusTick);focusTick=null;toast('Break complete. Well done!');
-    if(page==='Focus Mode') render();
-    return;
-   }
-   window.suruFocusPhase='focus';
-   toast('Break complete. Back to focus!');
+   if(page==='Focus Mode') render();
+   return;
   }
-  const nextDuration=window.suruFocusPhase==='break'
-   ? Math.max(1,Number(localStorage.getItem('suru-break-minutes'))||5)
-   : Math.max(1,Number(localStorage.getItem('suru-focus-minutes'))||45);
-  focusEndAt=Date.now()+nextDuration*60000;
-  localStorage.setItem('suru-focus-phase',window.suruFocusPhase);
-  localStorage.setItem('suru-focus-end',String(focusEndAt));
+  focusEndAt=0;
+  localStorage.removeItem('suru-focus-end');
+  localStorage.removeItem('suru-focus-phase');
+  clearInterval(focusTick);focusTick=null;
+  toast('Break complete.');
   if(page==='Focus Mode') render();
+  if(window.confirm('Your break is complete. Start another focus session?')){
+   beginSuruFocusSession();
+  }
  };
  focusTick=setInterval(tick,1000);
 }'''
