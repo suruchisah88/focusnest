@@ -87,7 +87,7 @@ jobs:
               s = re.sub(r'(\bminSdkVersion\s+[^\n]+)', r'\1\n            targetSdkVersion 33', s, count=1)
           else:
               raise SystemExit('Could not find minSdkVersion in android/app/build.gradle')
-          vc = re.search(r'\\bversionCode\\s+(\\d+)', s)
+          vc = re.search(r'\bversionCode\s*=?\s*(\d+)', s)
           if vc:
               s = s[:vc.start(1)] + '1002' + s[vc.end(1):]
           else:
