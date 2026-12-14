@@ -130,6 +130,11 @@ jobs:
           "$APKANALYZER" manifest min-sdk "$APK"
           "$APKANALYZER" manifest target-sdk "$APK"
           "$APKANALYZER" manifest version-code "$APK"
+          MANIFEST=$("$APKANALYZER" manifest print "$APK")
+          if printf "%s" "$MANIFEST" | grep -Eiq "AccessibilityService|BIND_ACCESSIBILITY_SERVICE|android\\.accessibilityservice"; then
+            echo "Accessibility Service declaration found in APK; refusing to publish."
+            exit 1
+          fi
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort | tail -n 1)"
           "$APKSIGNER" verify --verbose --print-certs "$APK"
 
