@@ -30,6 +30,14 @@ jobs:
           path: suru-day-planner-focus-apk-builder.zip
           retention-days: 7
 
+      - name: Apply Focus Protection app and native sources
+        run: |
+          python3 apply-focus-protection.py source
+          mkdir -p source/native/android/app/src/main/java/com/suru/dayplanner
+          mkdir -p source/native/android/app/src/main/res
+          cp -R native/android/app/src/main/java/com/suru/dayplanner/. source/native/android/app/src/main/java/com/suru/dayplanner/
+          cp -R native/android/app/src/main/res/. source/native/android/app/src/main/res/
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
