@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,11 +19,16 @@ jobs:
       - name: Extract project ZIP
         run: |
           unzip -q suru-day-planner-focus-apk-builder.zip -d source
+          test -f source/package.json
+          test -f source/capacitor.config.ts
+          test -d source/native/android/app/src/main/java/com/suru/dayplanner
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: source/package-lock.json
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -30,11 +38,19 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
+
       - name: Install dependencies
         working-directory: source
         run: |
-          npm install
-          npm install -D typescript
+          npm install --no-audit --no-fund
+          npm install --save-dev --save-exact typescript@5.9.3 --no-audit --no-fund
+
+      - name: Show Capacitor configuration
+        working-directory: source
+        run: |
+          node --version
+          npm --version
+          npx cap --version
 
       - name: Create Android project
         working-directory: source
@@ -54,11 +70,25 @@ jobs:
         working-directory: source/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew --no-daemon assembleDebug
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: suru-day-planner-apk
           path: source/android/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 14
+          retention-days: 30
+
+      - name: Publish latest APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Suru Day Planner APK
+          body: |
+            Automatically built Android APK for Suru Day Planner.
+
+            Download app-debug.apk below and install it on your Android phone.
+            This is a debug-signed sideload build, not a Play Store release.
+          files: source/android/app/build/outputs/apk/debug/app-debug.apk
+          overwrite_files: true
+          make_latest: true
