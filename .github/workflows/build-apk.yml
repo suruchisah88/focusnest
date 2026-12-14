@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: suru-day-planner-apk-release
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -69,6 +73,27 @@ jobs:
         working-directory: source
         run: npx cap add android
 
+      - name: Set supported Android SDK levels
+        working-directory: source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path('android/app/build.gradle')
+          s = p.read_text()
+          if re.search(r'\btargetSdkVersion\s+', s):
+              s = re.sub(r'\btargetSdkVersion\s+[^\s]+', 'targetSdkVersion 35', s, count=1)
+          elif re.search(r'\bminSdkVersion\s+[^\n]+', s):
+              s = re.sub(r'(\bminSdkVersion\s+[^\n]+)', r'\1\n            targetSdkVersion 35', s, count=1)
+          else:
+              raise SystemExit('Could not find minSdkVersion in android/app/build.gradle')
+          p.write_text(s)
+          if 'targetSdkVersion 35' not in s:
+              raise SystemExit('Failed to set targetSdkVersion 35')
+          print('Configured targetSdkVersion 35')
+          PY
+          grep -nE 'minSdkVersion|targetSdkVersion' android/app/build.gradle
+
       - name: Add native launcher
         working-directory: source
         run: |
@@ -114,6 +139,17 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
+
+      - name: Verify APK manifest and signature
+        working-directory: source
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          APKANALYZER="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          "$APKANALYZER" manifest application-id "$APK"
+          "$APKANALYZER" manifest min-sdk "$APK"
+          "$APKANALYZER" manifest target-sdk "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort | tail -n 1)"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
