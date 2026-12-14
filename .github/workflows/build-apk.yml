@@ -23,6 +23,13 @@ jobs:
           test -f source/capacitor.config.ts
           test -d source/native/android/app/src/main/java/com/suru/dayplanner
 
+      - name: Preserve source package for app-lock update
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-project-zip
+          path: suru-day-planner-focus-apk-builder.zip
+          retention-days: 7
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
