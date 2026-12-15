@@ -138,11 +138,11 @@ jobs:
           EOF
           python3 - <<'PY'
           from pathlib import Path
+          import re
           p=Path('android/app/src/main/AndroidManifest.xml')
           s=p.read_text()
           if 'android.permission.RECORD_AUDIO' not in s:
-              s=s.replace('<manifest', '<manifest')
-              s=s.replace('>', '>\n    <uses-permission android:name="android.permission.RECORD_AUDIO"/>', 1)
+              s=re.sub(r'(<manifest\\b[^>]*>)', r'\\1\n    <uses-permission android:name="android.permission.RECORD_AUDIO"/>', s, count=1)
           receiver='''<receiver android:name=".PlannerWidgetProvider" android:exported="true" android:label="Suru Day Planner"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/suru_widget_info"/></receiver>'''
           s=s.replace('</application>',receiver+'</application>')
           p.write_text(s)
