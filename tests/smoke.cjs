@@ -40,6 +40,26 @@ const assert = require('node:assert/strict');
       await page.locator('[data-action="add-inside"]').click();
       await page.getByText('QA Nested Folder', {exact:true}).waitFor();
     });
+    await check('Manual search finds a nested folder without voice', async () => {
+      await page.locator('button[data-page="Overview"]').first().click();
+      await page.locator('#home-search-input').fill('QA Nested Folder');
+      await page.locator('#home-search-form').evaluate(f => f.requestSubmit());
+      await page.locator('#assistant-search-input').waitFor();
+      await page.getByText('QA Nested Folder', {exact:true}).first().waitFor();
+      assert.equal(await page.locator('#assistant-search-area').isVisible(), true);
+    });
+    await check('Alarm page creates and schedules a visible alarm', async () => {
+      await page.evaluate(() => { window.SuruAlarm = { schedule: (id, at, title) => { window.__scheduledAlarm = {id, at, title}; }, cancel: id => { window.__cancelledAlarm = id; } }; });
+      await page.locator('button[data-page="Alarms"]').first().click();
+      await page.locator('#alarm-form [name="title"]').fill('QA Study Alarm');
+      const d = new Date(Date.now() + 86400000);
+      d.setHours(10, 0, 0, 0);
+      const local = new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+      await page.locator('#alarm-form [name="at"]').fill(local);
+      await page.locator('#alarm-form button[type="submit"]').click();
+      await page.getByText('QA Study Alarm', {exact:true}).waitFor();
+      assert.equal(await page.evaluate(() => window.__scheduledAlarm?.title), 'QA Study Alarm');
+    });
     await check('Voice assistant searches for a spoken folder name', async () => {
       await page.evaluate(() => window.suruAssistantOpen());
       await page.locator('#assistant-search').click();
