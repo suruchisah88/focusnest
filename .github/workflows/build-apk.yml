@@ -38,6 +38,18 @@ jobs:
           Path('/tmp/suru-planner.js').write_text(match.group(1))
           PY
           node --check /tmp/suru-planner.js
+      - name: Run browser smoke tests
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+          python3 -m http.server 4173 --directory www >/tmp/focusnest-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/smoke.cjs
       - name: Install and create Android project
         run: |
           npm install --no-audit --no-fund
