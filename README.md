@@ -1,4 +1,4 @@
-# Nishora — personal planner
+# FocusNest — personal planner
 
 A calm, mobile-first Android planner built with plain HTML, CSS and JavaScript. The core planner has no startup network dependencies and works offline after installation.
 
@@ -14,6 +14,6 @@ A calm, mobile-first Android planner built with plain HTML, CSS and JavaScript. 
 - Optional Supabase sign-in hook (requires a Supabase project and planner_data table)
 
 ## Build Android APK
-Run the GitHub Actions workflow **Build Nishora APK**. Download the `nishora-apk` artifact or the latest release asset.
+Run the GitHub Actions workflow **Build FocusNest APK**. Download the `focusnest-apk` artifact or the latest release asset.
 
 The existing `main` branch is retained as a backup. This clean implementation is developed on `clean-rebuild`.
