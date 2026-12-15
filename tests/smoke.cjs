@@ -1,0 +1,112 @@
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  const checks = [];
+  const check = async (name, fn) => {
+    try { await fn(); checks.push({name, status:'PASS'}); }
+    catch (e) { checks.push({name, status:'FAIL', error:e.message}); }
+  };
+  try {
+    await page.goto('http://127.0.0.1:4173', {waitUntil:'domcontentloaded'});
+    await page.waitForSelector('#app');
+    await check('App opens and renders Overview', async () => {
+      assert.match(await page.title(), /FocusNest/i);
+      assert.ok(await page.locator('#app').innerText());
+    });
+    await check('Task create and persist', async () => {
+      await page.locator('button[data-page="My Tasks"]').first().click();
+      await page.locator('#task-form [name="title"]').fill('QA Test Task');
+      await page.locator('#task-form button[type="submit"], #task-form button').click();
+      await page.getByText('QA Test Task', {exact:true}).waitFor();
+      assert.ok((await page.evaluate(() => localStorage.getItem('suru-day-planner'))) || (await page.evaluate(() => Object.keys(localStorage).join(','))));
+    });
+    await check('Calendar shows named task', async () => {
+      await page.locator('button[data-page="Calendar"]').first().click();
+      await page.getByText('QA Test Task', {exact:true}).first().waitFor();
+    });
+    await check('Create root and nested folders', async () => {
+      await page.locator('button[data-page="My Files"]').first().click();
+      page.once('dialog', d => d.accept('QA Root Folder'));
+      await page.locator('[data-action="add-root"]').click();
+      await page.getByText('QA Root Folder', {exact:true}).waitFor();
+      await page.locator('[data-action^="open-folder:"]').filter({hasText:'QA Root Folder'}).click();
+      page.once('dialog', d => d.accept('QA Nested Folder'));
+      await page.locator('[data-action="add-inside"]').click();
+      await page.getByText('QA Nested Folder', {exact:true}).waitFor();
+    });
+    await check('Folder timetable creates sessions and completion toggle works', async () => {
+      await page.locator('[data-action="page:Folder Timetable"]').click();
+      const d = new Date(); d.setDate(d.getDate()+1);
+      const key = [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+      const weekday = d.getDay();
+      await page.locator('#folder-schedule-form [name="start"]').fill(key);
+      await page.locator('#folder-schedule-form [name="end"]').fill(key);
+      await page.locator('#folder-schedule-form [name="from"]').fill('17:00');
+      await page.locator('#folder-schedule-form [name="to"]').fill('18:00');
+      await page.locator('#folder-schedule-form [name="weekday"]').uncheck();
+      await page.locator('#folder-schedule-form [name="weekday"][value="'+weekday+'"]').check();
+      await page.locator('#folder-schedule-form button[type="submit"]').click();
+      await page.getByText('QA Nested Folder', {exact:true}).waitFor();
+      const toggle = page.locator('[data-action^="toggle-learning-session:"]').first();
+      await toggle.waitFor();
+      await toggle.click();
+      await page.getByText('Completed', {exact:true}).first().waitFor();
+    });
+    await check('Folder documents upload and list file', async () => {
+      await page.locator('[data-action="page:Folder Details"]').click();
+      await page.locator('[data-action="page:Folder Documents"]').click();
+      await page.locator('#folder-files').setInputFiles({name:'qa-note.txt',mimeType:'text/plain',buffer:Buffer.from('FocusNest upload test')});
+      await page.locator('#folder-upload-form button[type="submit"]').click();
+      await page.getByText('qa-note.txt', {exact:false}).waitFor({timeout:5000});
+    });
+    await check('Study Plan form saves a session', async () => {
+      await page.locator('button[data-page="Study Plan"]').first().click();
+      await page.locator('#session-form [name="topic"]').fill('QA Study Topic');
+      await page.locator('#session-form button[type="submit"]').click();
+      await page.getByText('QA Study Topic', {exact:true}).waitFor();
+    });
+    await check('Habits add control opens and saves', async () => {
+      await page.locator('button[data-page="Habits"]').first().click();
+      page.once('dialog', d => d.accept('QA Habit'));
+      await page.locator('[data-action="add-habit"]').click();
+      await page.getByText('QA Habit', {exact:true}).waitFor();
+    });
+    await check('Notes and Goals pages render', async () => {
+      await page.locator('button[data-page="Notes"]').first().click();
+      assert.match(await page.locator('#app').innerText(), /Notes/i);
+      await page.locator('button[data-page="Goals"]').first().click();
+      assert.match(await page.locator('#app').innerText(), /Goals/i);
+    });
+    await check('Focus timer page renders and can start', async () => {
+      await page.locator('button[data-page="Focus Mode"]').first().click();
+      await page.locator('#focus-minutes').fill('1');
+      await page.locator('[data-action="focus-start"]').click();
+      assert.ok(await page.locator('#timer').innerText());
+    });
+    await check('Study Advisor accepts a message', async () => {
+      await page.locator('button[data-page="Study Advisor"]').first().click();
+      await page.locator('#advisor-form [name="message"]').fill('How long will QA Root Folder take?');
+      await page.locator('#advisor-form button[type="submit"]').click();
+      await page.locator('#advisor-messages').getByText(/QA Root Folder|topics|estimate/i).last().waitFor();
+    });
+    await check('Settings form saves', async () => {
+      await page.locator('button[data-page="Settings"]').first().click();
+      await page.locator('#settings-form [name="name"]').fill('QA FocusNest');
+      await page.locator('#settings-form button[type="submit"]').click();
+      await page.getByText('Settings saved').waitFor();
+    });
+    await check('No uncaught browser JavaScript errors', async () => {
+      assert.deepEqual(errors, []);
+    });
+  } finally {
+    console.log(JSON.stringify({checks, passed:checks.filter(x=>x.status==='PASS').length, failed:checks.filter(x=>x.status==='FAIL').length}, null, 2));
+    await browser.close();
+  }
+  if (checks.some(x=>x.status==='FAIL')) process.exit(1);
+})();
