@@ -94,6 +94,7 @@ const assert = require('node:assert/strict');
       await page.getByText('QA Study Topic', {exact:true}).waitFor();
     });
     await check('Habits add control opens and saves', async () => {
+      await page.locator('button[data-page="Habits"]').first().click();
       await page.evaluate(() => { window.prompt = message => /Habit name/i.test(message) ? 'QA Habit' : null; });
       await page.locator('[data-action="add-habit"]').last().click();
       await page.getByText('QA Habit', {exact:true}).waitFor({timeout:5000});
