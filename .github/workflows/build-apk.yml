@@ -38,11 +38,11 @@ jobs:
 
       - name: Add native Android home-screen widget
         run: |
-          PKG=com/suru/dayplannerfresh
+          PKG=com/suru/dayplanner/widget
           mkdir -p android/app/src/main/java/$PKG
           mkdir -p android/app/src/main/res/layout android/app/src/main/res/xml
           cat > android/app/src/main/java/$PKG/MainActivity.java <<'EOF'
-          package com.suru.dayplannerfresh;
+          package com.suru.dayplanner.widget;
           import android.os.Bundle;
           import android.webkit.JavascriptInterface;
           import com.getcapacitor.BridgeActivity;
@@ -73,7 +73,7 @@ jobs:
           }
           EOF
           cat > android/app/src/main/java/$PKG/PlannerWidgetProvider.java <<'EOF'
-          package com.suru.dayplannerfresh;
+          package com.suru.dayplanner.widget;
           import android.appwidget.AppWidgetManager;
           import android.appwidget.AppWidgetProvider;
           import android.content.Context;
