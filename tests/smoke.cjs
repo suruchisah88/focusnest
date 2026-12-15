@@ -86,6 +86,16 @@ const assert = require('node:assert/strict');
       await page.locator('#folder-files').setInputFiles({name:'qa-note.txt',mimeType:'text/plain',buffer:Buffer.from('FocusNest upload test')});
       await page.locator('#folder-upload-form button[type="submit"]').click();
       await page.getByText('qa-note.txt', {exact:false}).waitFor({timeout:5000});
+      const fileRow = page.locator('.material-row').filter({hasText:'qa-note.txt'});
+      await fileRow.locator('[data-action^="open-material:"]').click();
+      await page.locator('.material-preview').waitFor({timeout:5000});
+      await page.locator('[data-close-preview]').click();
+      await page.evaluate(() => { window.prompt = message => /New file name/i.test(message) ? 'qa-renamed.txt' : null; });
+      await page.locator('.material-row').filter({hasText:'qa-note.txt'}).locator('[data-action^="rename-material:"]').click();
+      await page.getByText('qa-renamed.txt', {exact:false}).waitFor({timeout:5000});
+      await page.evaluate(() => { window.confirm = () => true; });
+      await page.locator('.material-row').filter({hasText:'qa-renamed.txt'}).locator('[data-action^="delete-material:"]').click();
+      await page.getByText('No files added yet', {exact:true}).waitFor({timeout:5000});
     });
     await check('Study Plan form saves a session', async () => {
       await page.locator('button[data-page="Study Plan"]').first().click();
