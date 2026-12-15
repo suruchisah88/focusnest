@@ -57,6 +57,9 @@ const assert = require('node:assert/strict');
       assert.match(await page.locator('#app').innerText(), /DSA/);
     });
     await check('Folder timetable creates sessions and completion toggle works', async () => {
+      await page.locator('button[data-page="My Files"]').first().click();
+      await page.locator('[data-action^="open-folder:"]').filter({hasText:'QA Root Folder'}).click();
+      await page.locator('[data-action^="open-folder:"]').filter({hasText:'QA Nested Folder'}).click();
       await page.locator('[data-action="page:Folder Timetable"]').click();
       const d = new Date(); d.setDate(d.getDate()+1);
       const key = [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
@@ -76,7 +79,9 @@ const assert = require('node:assert/strict');
       await assert.ok(await page.locator('.cal-event.done').count());
     });
     await check('Folder documents upload and list file', async () => {
-      await page.locator('[data-action="page:Folder Details"]').click();
+      await page.locator('button[data-page="My Files"]').first().click();
+      await page.locator('[data-action^="open-folder:"]').filter({hasText:'QA Root Folder'}).click();
+      await page.locator('[data-action^="open-folder:"]').filter({hasText:'QA Nested Folder'}).click();
       await page.locator('[data-action="page:Folder Documents"]').click();
       await page.locator('#folder-files').setInputFiles({name:'qa-note.txt',mimeType:'text/plain',buffer:Buffer.from('FocusNest upload test')});
       await page.locator('#folder-upload-form button[type="submit"]').click();
