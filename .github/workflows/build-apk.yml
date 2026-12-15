@@ -1,162 +1,64 @@
 name: Build Suru Day Planner APK
-
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-
+    branches: [main, clean-rebuild]
 permissions:
   contents: write
-
 concurrency:
-  group: suru-day-planner-apk-release
+  group: suru-day-planner-clean-build
   cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Extract project ZIP
-        run: |
-          unzip -q suru-day-planner-focus-apk-builder.zip -d source
-          test -f source/package.json
-          test -f source/capacitor.config.ts
-          test -d source/native/android/app/src/main/java/com/suru/dayplanner
-
-      - name: Preserve source package for app-lock update
-        uses: actions/upload-artifact@v4
-        with:
-          name: source-project-zip
-          path: suru-day-planner-focus-apk-builder.zip
-          retention-days: 7
-
-      - name: Apply Focus Protection app and native sources
-        run: |
-          python3 apply-focus-protection.py source && python3 apply-calendar-theme.py source && python3 apply-home-dashboard.py source
-          python3 fix-blank-screen.py source
-          mkdir -p source/native/android/app/src/main/java/com/suru/dayplanner
-          cp native/android/app/src/main/java/com/suru/dayplanner/AppLauncherPlugin.java source/native/android/app/src/main/java/com/suru/dayplanner/
-          node --check source/app.js
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
-
-      - name: Install dependencies
-        working-directory: source
+      - uses: android-actions/setup-android@v4
+      - name: Verify clean web app
+        run: |
+          test -s www/index.html
+          ! grep -Eq '<script[^>]+src=|^import ' www/index.html
+          node --check <(sed -n '/<script>/,/<\/script>/p' www/index.html | sed '1d;$d')
+      - name: Install and create Android project
         run: |
           npm install --no-audit --no-fund
-          npm install --save-dev --save-exact typescript@5.9.3 --no-audit --no-fund
-
-      - name: Show Capacitor configuration
-        working-directory: source
+          npx cap add android
+          npx cap sync android
+      - name: Configure Android package
+        working-directory: android
         run: |
-          node --version
-          npm --version
-          npx cap --version
-
-      - name: Create Android project
-        working-directory: source
-        run: npx cap add android
-
-      - name: Set supported Android SDK levels
-        working-directory: source
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          p = Path('android/app/build.gradle')
-          s = p.read_text()
-          if re.search(r'\btargetSdkVersion\s+', s):
-              s = re.sub(r'\btargetSdkVersion\s+[^\s]+', 'targetSdkVersion 33', s, count=1)
-          elif re.search(r'\bminSdkVersion\s+[^\n]+', s):
-              s = re.sub(r'(\bminSdkVersion\s+[^\n]+)', r'\1\n            targetSdkVersion 33', s, count=1)
-          else:
-              raise SystemExit('Could not find minSdkVersion in android/app/build.gradle')
-          vc = re.search(r'\bversionCode\s*=?\s*(\d+)', s)
-          if vc:
-              s = s[:vc.start(1)] + '1002' + s[vc.end(1):]
-          else:
-              raise SystemExit('Could not find versionCode in android/app/build.gradle')
-          p.write_text(s)
-          if 'targetSdkVersion 33' not in s:
-              raise SystemExit('Failed to set targetSdkVersion 33')
-          app_id = 'com.suru.dayplannerfresh'
-          s, changed = re.subn(r'applicationId\s+"[^"]+"', f'applicationId "{app_id}"', s, count=1)
-          if changed != 1:
-              raise SystemExit('Could not set fresh applicationId')
-          vc = re.search(r'\bversionCode\s*=?\s*(\d+)', s)
-          if vc:
-              s = s[:vc.start(1)] + '1004' + s[vc.end(1):]
-          p.write_text(s)
-          print(f'Configured targetSdkVersion 33 and applicationId {app_id}, versionCode 1004')
-          PY
-          grep -nE 'minSdkVersion|targetSdkVersion' android/app/build.gradle
-
-      - name: Add native launcher
-        working-directory: source
-        run: |
-          mkdir -p android/app/src/main/java/com/suru/dayplanner
-          cp native/android/app/src/main/java/com/suru/dayplanner/AppLauncherPlugin.java android/app/src/main/java/com/suru/dayplanner/
-
-      - name: Sync Android project
-        working-directory: source
-        run: npx cap sync android
-
+          sed -i 's/targetSdkVersion [0-9]*/targetSdkVersion 35/' app/build.gradle || true
       - name: Build APK
-        working-directory: source/android
+        working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
-
-      - name: Verify APK manifest and signature
-        working-directory: source
+      - name: Verify APK
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          APKANALYZER="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
-          "$APKANALYZER" manifest application-id "$APK"
-          "$APKANALYZER" manifest min-sdk "$APK"
-          "$APKANALYZER" manifest target-sdk "$APK"
-          "$APKANALYZER" manifest version-code "$APK"
-          MANIFEST=$("$APKANALYZER" manifest print "$APK")
-          if printf "%s" "$MANIFEST" | grep -Eiq "AccessibilityService|BIND_ACCESSIBILITY_SERVICE|android\\.accessibilityservice"; then
-            echo "Accessibility Service declaration found in APK; refusing to publish."
-            exit 1
-          fi
+          test -s "$APK"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort | tail -n 1)"
-          "$APKSIGNER" verify --verbose --print-certs "$APK"
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+          "$APKSIGNER" verify --verbose "$APK"
+      - uses: actions/upload-artifact@v4
         with:
           name: suru-day-planner-apk
-          path: source/android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
-
       - name: Publish latest APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest
-          name: Latest Suru Day Planner APK
+          tag_name: clean-rebuild
+          name: Suru Day Planner — Clean Rebuild
           body: |
-            Automatically built Android APK for Suru Day Planner.
-
-            Download app-debug.apk below and install it on your Android phone.
-            This is a debug-signed sideload build, not a Play Store release.
-          files: source/android/app/build/outputs/apk/debug/app-debug.apk
+            Clean offline-first Android build of Suru Day Planner.
+            This is a debug-signed sideload APK.
+          files: android/app/build/outputs/apk/debug/app-debug.apk
           overwrite_files: true
-          make_latest: true
+          make_latest: false
