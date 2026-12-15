@@ -35,6 +35,86 @@ jobs:
         working-directory: android
         run: |
           sed -i 's/^[[:space:]]*targetSdkVersion .*/        targetSdkVersion 35/' app/build.gradle
+
+      - name: Add native Android home-screen widget
+        run: |
+          PKG=com/suru/dayplannerfresh
+          mkdir -p android/app/src/main/java/$PKG
+          mkdir -p android/app/src/main/res/layout android/app/src/main/res/xml
+          cat > android/app/src/main/java/$PKG/MainActivity.java <<'EOF'
+          package com.suru.dayplannerfresh;
+          import android.os.Bundle;
+          import android.webkit.JavascriptInterface;
+          import com.getcapacitor.BridgeActivity;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+          public class MainActivity extends BridgeActivity {
+            @Override public void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              getBridge().getWebView().addJavascriptInterface(new PlannerWidgetBridge(), "SuruWidget");
+            }
+            public class PlannerWidgetBridge {
+              @JavascriptInterface public void update(String json) {
+                try {
+                  JSONObject root = new JSONObject(json);
+                  JSONArray tasks = root.optJSONArray("tasks"); JSONArray habits = root.optJSONArray("habits");
+                  JSONObject logs = root.optJSONObject("habitLog");
+                  String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+                  int total=0,done=0; StringBuilder lines=new StringBuilder();
+                  if(tasks!=null) for(int i=0;i<tasks.length();i++){JSONObject t=tasks.optJSONObject(i); if(t!=null && today.equals(t.optString("date"))){total++;if(t.optBoolean("done"))done++;else if(lines.length()<115)lines.append("□ ").append(t.optString("title","Task")).append("\n");}}
+                  int hc=0,hd=0; if(habits!=null)for(int i=0;i<habits.length();i++){JSONObject h=habits.optJSONObject(i);if(h!=null){hc++;JSONObject day=logs==null?null:logs.optJSONObject(today);if(day!=null&&day.optBoolean(h.optString("id")))hd++;}}
+                  getSharedPreferences("suru_widget",MODE_PRIVATE).edit().putString("tasks",lines.toString()).putString("date",today).putInt("task_done",done).putInt("task_total",total).putInt("habit_done",hd).putInt("habit_total",hc).apply();
+                  android.content.Intent intent=new android.content.Intent(MainActivity.this,PlannerWidgetProvider.class).setAction(android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+                  int[] ids=android.appwidget.AppWidgetManager.getInstance(MainActivity.this).getAppWidgetIds(new android.content.ComponentName(MainActivity.this,PlannerWidgetProvider.class));
+                  intent.putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_IDS,ids); sendBroadcast(intent);
+                } catch(Exception ignored) {}
+              }
+            }
+          }
+          EOF
+          cat > android/app/src/main/java/$PKG/PlannerWidgetProvider.java <<'EOF'
+          package com.suru.dayplannerfresh;
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.widget.RemoteViews;
+          public class PlannerWidgetProvider extends AppWidgetProvider {
+            @Override public void onUpdate(Context c, AppWidgetManager manager, int[] ids) {
+              for(int id:ids){RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.suru_widget);
+                android.content.SharedPreferences p=c.getSharedPreferences("suru_widget",Context.MODE_PRIVATE);
+                String date=p.getString("date",""); String tasks=p.getString("tasks","");
+                int td=p.getInt("task_done",0),tt=p.getInt("task_total",0),hd=p.getInt("habit_done",0),ht=p.getInt("habit_total",0);
+                v.setTextViewText(R.id.widget_date,date.isEmpty()?"Your day at a glance":date);
+                v.setTextViewText(R.id.widget_progress,td+"/"+tt+" tasks  •  "+hd+"/"+ht+" habits");
+                v.setTextViewText(R.id.widget_tasks,tasks.isEmpty()?"No pending tasks. Enjoy your day!":tasks.trim());
+                Intent open=c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+                if(open!=null){android.app.PendingIntent pi=android.app.PendingIntent.getActivity(c,0,open,android.app.PendingIntent.FLAG_UPDATE_CURRENT|android.app.PendingIntent.FLAG_IMMUTABLE);v.setOnClickPendingIntent(R.id.widget_root,pi);}
+                manager.updateAppWidget(id,v);
+              }
+            }
+          }
+          EOF
+          cat > android/app/src/main/res/layout/suru_widget.xml <<'EOF'
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp" android:background="#F0F7ED">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="✳ SURU DAY PLANNER" android:textColor="#56865D" android:textStyle="bold" android:textSize="11sp"/>
+            <TextView android:id="@+id/widget_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Your day at a glance" android:textColor="#294B30" android:textSize="17sp" android:textStyle="bold" android:layout_marginTop="5dp"/>
+            <TextView android:id="@+id/widget_progress" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tasks and habits" android:textColor="#638269" android:textSize="12sp" android:layout_marginTop="4dp"/>
+            <TextView android:id="@+id/widget_tasks" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="top" android:text="Your pending tasks will appear here." android:textColor="#354B38" android:textSize="13sp" android:layout_marginTop="12dp"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="TAP TO OPEN YOUR PLANNER  →" android:textColor="#56865D" android:textSize="10sp" android:textStyle="bold"/>
+          </LinearLayout>
+          EOF
+          cat > android/app/src/main/res/xml/suru_widget_info.xml <<'EOF'
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="250dp" android:minHeight="150dp" android:targetCellWidth="3" android:targetCellHeight="2" android:updatePeriodMillis="0" android:initialLayout="@layout/suru_widget" android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen" android:description="@string/app_name"/>
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('android/app/src/main/AndroidManifest.xml')
+          s=p.read_text()
+          receiver='''<receiver android:name=".PlannerWidgetProvider" android:exported="true" android:label="Suru Day Planner"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/suru_widget_info"/></receiver>'''
+          s=s.replace('</application>',receiver+'</application>')
+          p.write_text(s)
+          PY
       - name: Build APK
         working-directory: android
         run: |
