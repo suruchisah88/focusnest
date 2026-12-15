@@ -119,7 +119,7 @@ function findVoiceFolder(s){let low=s.toLowerCase();return data.folders.find(f=>
 function voiceTopic(f,name){let t=f.topics.find(x=>x.title.toLowerCase()===name.trim().toLowerCase());if(!t){t={id:id(),title:name.trim(),estimatedMinutes:60,done:false,completedAt:null};f.topics.push(t)}return t}
 function voiceAlarmForSession(session){
   const choices=[{label:'At the start time',minutes:0},{label:'5 minutes earlier',minutes:5},{label:'10 minutes earlier',minutes:10},{label:'15 minutes earlier',minutes:15},{label:'No alarm',minutes:null}];
-  const saved=data.settings?.alarmLeadMinutes??0;
+  const saved=data.settings?.alarmLeadMinutes===undefined?0:data.settings.alarmLeadMinutes;
   const current=choices.findIndex(x=>x.minutes===saved);
   const menu=choices.map((x,i)=>(i+1)+'. '+x.label).join('\n');
   let answer=prompt('When should your alarm ring?\n'+menu+'\n6. Custom minutes earlier',String(current>=0?current+1:1));
@@ -140,6 +140,7 @@ function voiceAlarmForSession(session){
 function cleanVoiceTopic(s,f){
   let v=s.replace(/^(please\s+)?(i\s+will\s+|i'll\s+|i\s+am\s+going\s+to\s+)?(add|create|schedule|study|learn|prepare|complete|completed|finish|finished|mark)\s+/i,'');
   if(f){const folderPattern=f.name.split(/\s+/).join('\\s+');v=v.replace(new RegExp('\\b(?:in|to|into)\\s+(?:my\\s+)?'+folderPattern+'(?:\\s+folder)?\\b','i'),'');v=v.replace(new RegExp('\\b'+folderPattern+'\\b','i'),'');}
+  v=v.replace(/^(?:on\s+)?(?:today|tomorrow|\d{1,2}(?:st|nd|rd|th)?\s+[a-z]+(?:\s+20\d{2})?|[a-z]+\s+\d{1,2}(?:st|nd|rd|th)?|20\d{2}-\d{2}-\d{2})\s*,?\s*/i,'');
   v=v.replace(/\b(folder|preparation folder)\b/ig,'');
   v=v.replace(/\b(on|for)\s+(today|tomorrow|\d{1,2}(?:st|nd|rd|th)?\s+[a-z]+(?:\s+20\d{2})?|[a-z]+\s+\d{1,2}(?:st|nd|rd|th)?|20\d{2}-\d{2}-\d{2})\b.*$/i,'');
   v=v.replace(/\bfrom\s+\d{1,2}(?::\d{2})?\s*(?:am|pm)?\s*(?:to|until|-)\s*\d{1,2}(?::\d{2})?\s*(?:am|pm)?\b.*$/i,'');
@@ -166,8 +167,8 @@ function executeVoiceCommand(raw){
     const duration=minutes(times[1])-minutes(times[0]);
     if(duration<=0)return 'The end time must be later than the start time. Please say the time range again.';
     const session={id:id(),folderId:f?.id||null,topicId:t.id,topicName:t.title,date,startTime:times[0],endTime:times[1],minutes:duration,done:false};
-    if(!data.learningSessions.some(x=>x.date===date&&x.startTime===times[0]&&x.topicName.toLowerCase()===t.title.toLowerCase()))data.learningSessions.push(session);
     if(!voiceAlarmForSession(session))return 'The session was not saved because the alarm choice was cancelled.';
+    if(!data.learningSessions.some(x=>x.date===date&&x.startTime===times[0]&&x.topicName.toLowerCase()===t.title.toLowerCase()))data.learningSessions.push(session);
     save();selectedDate=date;month=new Date(date+'T12:00:00');render();
     return 'Scheduled '+t.title+' on '+date+' from '+times[0]+' to '+times[1]+(f?' in '+f.name:'')+'. It is now in your Calendar.';
   }
