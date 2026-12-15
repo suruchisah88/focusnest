@@ -52,11 +52,12 @@ const assert = require('node:assert/strict');
       for (const dayBox of await page.locator('#folder-schedule-form [name="weekday"]').all()) await dayBox.uncheck();
       await page.locator('#folder-schedule-form [name="weekday"][value="'+weekday+'"]').check();
       await page.locator('#folder-schedule-form button[type="submit"]').click();
-      await page.getByText('QA Nested Folder', {exact:true}).waitFor();
+      await page.locator('.row-main b').filter({hasText:'QA Nested Folder'}).waitFor();
       const toggle = page.locator('[data-action^="toggle-learning-session:"]').first();
       await toggle.waitFor();
       await toggle.click();
-      await page.getByText('Completed', {exact:true}).first().waitFor();
+      await page.locator('[data-action^="toggle-learning-session:"]').first().getByText('✓ Completed').waitFor().catch(async () => { await assert.match(await page.locator('#app').innerText(), /Completed/); });
+      await assert.ok(await page.locator('.cal-event.done').count());
     });
     await check('Folder documents upload and list file', async () => {
       await page.locator('[data-action="page:Folder Details"]').click();
