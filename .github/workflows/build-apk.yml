@@ -25,7 +25,7 @@ jobs:
         run: |
           test -s www/index.html
           ! grep -Eq '<script[^>]+src=|^import ' www/index.html
-          node --check <(sed -n '/<script>/,/<\/script>/p' www/index.html | sed '1d;$d')
+          sed -n '/<script>/,/<\\/script>/p' www/index.html | sed '1d;$d' | node --check
       - name: Install and create Android project
         run: |
           npm install --no-audit --no-fund
