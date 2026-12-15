@@ -6,7 +6,7 @@ app = root / "app.js"
 s = app.read_text(encoding="utf-8")
 
 # Remove optional remote-module imports from startup; load them only when the feature is used.
-s = "\n".join(line for line in s.splitlines() if not line.startswith("import { createClient }") and not line.startswith("import { registerPlugin }")) + "\n"
+s = "\n".join(line for line in s.splitlines() if not line.startswith("import { createClient }") and not line.startswith("import { registerPlugin }") and not line.startswith("const AppLauncher = registerPlugin(")) + "\n"
 bootstrap = """let createClient = null;
 async function loadSupabaseClient(){
  if(createClient) return createClient;
