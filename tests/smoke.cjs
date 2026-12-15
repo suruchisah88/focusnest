@@ -95,9 +95,14 @@ const assert = require('node:assert/strict');
     });
     await check('Habits add control opens and saves', async () => {
       await page.locator('button[data-page="Habits"]').first().click();
-      page.once('dialog', d => d.accept('QA Habit'));
+      const promptSeen = page.waitForEvent('dialog');
       await page.locator('[data-action="add-habit"]').click();
-      await page.getByText('QA Habit', {exact:true}).waitFor();
+      const dialog = await promptSeen;
+      assert.equal(dialog.type(), 'prompt');
+      assert.match(dialog.message(), /Habit name/i);
+      await dialog.accept('QA Habit');
+      await page.getByText('QA Habit', {exact:true}).waitFor({timeout:5000});
+      assert.match(await page.locator('#app').innerText(), /QA Habit/);
     });
     await check('Notes and Goals pages render', async () => {
       await page.locator('button[data-page="Notes"]').first().click();
