@@ -79,7 +79,7 @@ let data;try{data={...seed(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}cat
 let page='Overview',month=new Date(),selectedDate=today(),tick=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const applyTheme=()=>{const c=data.settings?.accent||'#70b77a';document.documentElement.style.setProperty('--green',c);document.documentElement.style.setProperty('--green2',c+'22');document.querySelector('meta[name="theme-color"]')?.setAttribute('content','#f4f8f2')};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));document.querySelector('#save-status').textContent='● Saved on this device'}catch{toast('Storage is full. Export a backup.')}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));document.querySelector('#save-status').textContent='● Saved on this device';if(window.SuruWidget?.update)window.SuruWidget.update(JSON.stringify(data))}catch{toast('Storage is full. Export a backup.')}};
 const toast=m=>{let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.append(t)}t.textContent=m;clearTimeout(toast.timer);t.timer=setTimeout(()=>t.remove(),2200)};
 const tasksFor=d=>data.tasks.filter(t=>t.date===d);
 const doneHabits=d=>data.habits.filter(h=>data.habitLog[d]?.[h.id]).length;
