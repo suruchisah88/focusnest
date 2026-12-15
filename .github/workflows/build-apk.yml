@@ -34,7 +34,7 @@ jobs:
       - name: Configure Android package
         working-directory: android
         run: |
-          sed -i 's/targetSdkVersion [0-9]*/targetSdkVersion 35/' app/build.gradle || true
+          sed -i 's/^[[:space:]]*targetSdkVersion .*/        targetSdkVersion 35/' app/build.gradle
       - name: Build APK
         working-directory: android
         run: |
