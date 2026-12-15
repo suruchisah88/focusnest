@@ -46,6 +46,7 @@ jobs:
           import android.os.Bundle;
           import android.webkit.JavascriptInterface;
           import android.Manifest;
+          import android.app.PendingIntent;
           import android.content.Intent;
           import android.content.pm.PackageManager;
           import android.speech.RecognizerIntent;
@@ -204,11 +205,11 @@ jobs:
           p=Path('android/app/src/main/AndroidManifest.xml')
           s=p.read_text()
           if 'android.permission.RECORD_AUDIO' not in s:
-              s=re.sub(r'(<manifest\\b[^>]*>)', r'\\1\\n    <uses-permission android:name="android.permission.RECORD_AUDIO"/>', s, count=1)
+              s=re.sub(r'(<manifest\b[^>]*>)', r'\1\n    <uses-permission android:name="android.permission.RECORD_AUDIO"/>', s, count=1)
           if 'android.permission.POST_NOTIFICATIONS' not in s:
-              s=re.sub(r'(<manifest\\b[^>]*>)', r'\\1\\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>', s, count=1)
+              s=re.sub(r'(<manifest\b[^>]*>)', r'\1\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>', s, count=1)
           if 'android.permission.SCHEDULE_EXACT_ALARM' not in s:
-              s=re.sub(r'(<manifest\\b[^>]*>)', r'\\1\\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>', s, count=1)
+              s=re.sub(r'(<manifest\b[^>]*>)', r'\1\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>', s, count=1)
           alarm_receiver='''<receiver android:name=".AlarmReceiver" android:exported="false"/>'''
           s=s.replace('</application>',alarm_receiver+'<receiver android:name=".PlannerWidgetProvider" android:exported="true" android:label="Suru Day Planner"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/suru_widget_info"/></receiver></application>')
           p.write_text(s)
