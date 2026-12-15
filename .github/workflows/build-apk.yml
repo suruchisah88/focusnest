@@ -45,13 +45,42 @@ jobs:
           package com.suru.dayplanner.widget;
           import android.os.Bundle;
           import android.webkit.JavascriptInterface;
+          import android.Manifest;
+          import android.content.Intent;
+          import android.content.pm.PackageManager;
+          import android.speech.RecognizerIntent;
           import com.getcapacitor.BridgeActivity;
           import org.json.JSONArray;
           import org.json.JSONObject;
+          import java.util.ArrayList;
           public class MainActivity extends BridgeActivity {
+            private static final int VOICE_REQUEST=7412;
+            private static final int VOICE_PERMISSION=7413;
             @Override public void onCreate(Bundle savedInstanceState) {
               super.onCreate(savedInstanceState);
               getBridge().getWebView().addJavascriptInterface(new PlannerWidgetBridge(), "SuruWidget");
+              getBridge().getWebView().addJavascriptInterface(new VoiceBridge(), "SuruVoice");
+            }
+            private void launchVoiceRecognition(){
+              try {
+                Intent intent=new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE,"en-IN");
+                intent.putExtra(RecognizerIntent.EXTRA_PROMPT,"Speak a Suru Day Planner command");
+                if(intent.resolveActivity(getPackageManager())!=null) startActivityForResult(intent,VOICE_REQUEST);
+                else getBridge().getWebView().evaluateJavascript("window.suruVoiceError('No speech recognition service is installed on this device')",null);
+              } catch(Exception e){getBridge().getWebView().evaluateJavascript("window.suruVoiceError('Could not start Android speech recognition')",null);}
+            }
+            @Override public void onRequestPermissionsResult(int requestCode,String[] permissions,int[] grantResults){
+              super.onRequestPermissionsResult(requestCode,permissions,grantResults);
+              if(requestCode==VOICE_PERMISSION){if(grantResults.length>0&&grantResults[0]==PackageManager.PERMISSION_GRANTED)launchVoiceRecognition();else getBridge().getWebView().evaluateJavascript("window.suruVoiceError('Microphone permission was denied')",null);}
+            }
+            @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){
+              super.onActivityResult(requestCode,resultCode,data);
+              if(requestCode==VOICE_REQUEST){if(resultCode==RESULT_OK&&data!=null){ArrayList<String> results=data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);if(results!=null&&!results.isEmpty())getBridge().getWebView().evaluateJavascript("window.suruVoiceResult("+JSONObject.quote(results.get(0))+")",null);else getBridge().getWebView().evaluateJavascript("window.suruVoiceError('No speech was recognised')",null);}else getBridge().getWebView().evaluateJavascript("window.suruVoiceError('Voice input was cancelled')",null);}
+            }
+            public class VoiceBridge {
+              @JavascriptInterface public void startListening(){runOnUiThread(()->{if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},VOICE_PERMISSION);else launchVoiceRecognition();});}
             }
             public class PlannerWidgetBridge {
               @JavascriptInterface public void update(String json) {
@@ -111,6 +140,9 @@ jobs:
           from pathlib import Path
           p=Path('android/app/src/main/AndroidManifest.xml')
           s=p.read_text()
+          if 'android.permission.RECORD_AUDIO' not in s:
+              s=s.replace('<manifest', '<manifest')
+              s=s.replace('>', '>\n    <uses-permission android:name="android.permission.RECORD_AUDIO"/>', 1)
           receiver='''<receiver android:name=".PlannerWidgetProvider" android:exported="true" android:label="Suru Day Planner"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/suru_widget_info"/></receiver>'''
           s=s.replace('</application>',receiver+'</application>')
           p.write_text(s)
