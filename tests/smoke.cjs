@@ -60,6 +60,13 @@ const assert = require('node:assert/strict');
       await page.getByText('QA Study Alarm', {exact:true}).waitFor();
       assert.equal(await page.evaluate(() => window.__scheduledAlarm?.title), 'QA Study Alarm');
     });
+    await check('Focus Mode is available in the mobile bottom navigation', async () => {
+      const focusButton = page.locator('#mobile-nav button[data-page="Focus Mode"]');
+      assert.equal(await focusButton.count(), 1);
+      await focusButton.evaluate(button => button.click());
+      await page.locator('#focus-minutes').waitFor();
+      assert.match(await page.locator('#app').innerText(), /Study Focus/);
+    });
     await check('Voice assistant searches for a spoken folder name', async () => {
       await page.evaluate(() => window.suruAssistantOpen());
       await page.locator('#assistant-search').click();
