@@ -95,7 +95,8 @@ const assert = require('node:assert/strict');
       await page.getByText('qa-renamed.txt', {exact:false}).waitFor({timeout:5000});
       await page.evaluate(() => { window.confirm = () => true; });
       await page.locator('.material-row').filter({hasText:'qa-renamed.txt'}).locator('[data-action^="delete-material:"]').click();
-      await page.getByText('No files added yet', {exact:true}).waitFor({timeout:5000});
+      await page.locator('.material-row').filter({hasText:'qa-renamed.txt'}).waitFor({state:'detached',timeout:5000});
+      assert.equal(await page.locator('.material-row').count(), 0);
     });
     await check('Study Plan form saves a session', async () => {
       await page.locator('button[data-page="Study Plan"]').first().click();
