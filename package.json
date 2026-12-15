@@ -1,8 +1,8 @@
 {
-  "name": "suru-day-planner",
+  "name": "dayora-planner",
   "version": "2.0.0",
   "private": true,
-  "description": "Suru Day Planner Android app",
+  "description": "Dayora — a calm personal planner for study, habits and focus",
   "scripts": {
     "build": "echo Static app ready",
     "android:sync": "cap sync android"
