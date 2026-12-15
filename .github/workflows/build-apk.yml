@@ -1,4 +1,4 @@
-name: Build Nishora APK
+name: Build FocusNest APK
 on:
   workflow_dispatch:
   push:
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: nishora-clean-build
+  group: focusnest-clean-build
   cancel-in-progress: false
 jobs:
   build:
@@ -43,7 +43,7 @@ jobs:
           npm install --no-audit --no-fund
           npx cap add android
           npx cap sync android
-          sed -i 's/Suru Day Planner/Nishora/g' android/app/src/main/res/values/strings.xml
+          sed -i 's/Suru Day Planner/FocusNest/g' android/app/src/main/res/values/strings.xml
       - name: Configure Android package
         working-directory: android
         run: |
@@ -81,7 +81,7 @@ jobs:
                 Intent intent=new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
                 intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
                 intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE,"en-IN");
-                intent.putExtra(RecognizerIntent.EXTRA_PROMPT,"Speak a Nishora command");
+                intent.putExtra(RecognizerIntent.EXTRA_PROMPT,"Speak a FocusNest command");
                 if(intent.resolveActivity(getPackageManager())!=null) startActivityForResult(intent,VOICE_REQUEST);
                 else getBridge().getWebView().evaluateJavascript("window.suruVoiceError('No speech recognition service is installed on this device')",null);
               } catch(Exception e){getBridge().getWebView().evaluateJavascript("window.suruVoiceError('Could not start Android speech recognition')",null);}
@@ -194,7 +194,7 @@ jobs:
               PendingIntent tap=null;
               if(open!=null)tap=PendingIntent.getActivity(context,0,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
               Notification.Builder builder=Build.VERSION.SDK_INT>=26?new Notification.Builder(context,"suru_study_alarms"):new Notification.Builder(context);
-              builder.setSmallIcon(context.getApplicationInfo().icon).setContentTitle("Nishora").setContentText(title).setStyle(new Notification.BigTextStyle().bigText(title)).setAutoCancel(true).setCategory(Notification.CATEGORY_ALARM).setPriority(Notification.PRIORITY_MAX);
+              builder.setSmallIcon(context.getApplicationInfo().icon).setContentTitle("FocusNest").setContentText(title).setStyle(new Notification.BigTextStyle().bigText(title)).setAutoCancel(true).setCategory(Notification.CATEGORY_ALARM).setPriority(Notification.PRIORITY_MAX);
               if(tap!=null)builder.setContentIntent(tap);
               try{manager.notify((int)(System.currentTimeMillis()%Integer.MAX_VALUE),builder.build());}catch(SecurityException ignored){}
             }
@@ -213,11 +213,11 @@ jobs:
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="250dp" android:minHeight="150dp" android:targetCellWidth="3" android:targetCellHeight="2" android:updatePeriodMillis="0" android:initialLayout="@layout/suru_widget" android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen" android:description="@string/app_name"/>
           EOF
           mkdir -p android/app/src/main/res/drawable
-          cat > android/app/src/main/res/drawable/nishora_icon.xml <<'EOF'
+          cat > android/app/src/main/res/drawable/focusnest_icon.xml <<'EOF'
           <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-            <path android:fillColor="#183B35" android:pathData="M0,0h108v108h-108z"/>
-            <path android:fillColor="#00000000" android:strokeColor="#F4F3E9" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M22,73 L22,35 L49,73 L49,35"/>
-            <path android:fillColor="#00000000" android:strokeColor="#F2C56F" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M84,41 C77,32 61,32 56,42 C50,54 79,55 81,66 C83,78 66,83 56,74"/>
+            <path android:fillColor="#203F35" android:pathData="M0,0h108v108h-108z"/>
+            <path android:fillColor="#00000000" android:strokeColor="#F4F2E8" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M22,43 C28,25 43,18 54,18 C65,18 80,25 86,43 M16,58 C25,40 40,32 54,32 C68,32 83,40 92,58 M22,74 C31,60 42,53 54,53 C66,53 77,60 86,74"/>
+            <path android:fillColor="#E8B85F" android:pathData="M54,72a9,9 0,1 0,0 18a9,9 0,1 0,0 -18"/>
           </vector>
           EOF
           python3 - <<'PY'
@@ -225,8 +225,8 @@ jobs:
           import re
           p=Path('android/app/src/main/AndroidManifest.xml')
           s=p.read_text()
-          s=re.sub(r'android:icon="[^"]+"', 'android:icon="@drawable/nishora_icon"', s, count=1)
-          s=re.sub(r'android:label="[^"]+"', 'android:label="Nishora"', s, count=1)
+          s=re.sub(r'android:icon="[^"]+"', 'android:icon="@drawable/focusnest_icon"', s, count=1)
+          s=re.sub(r'android:label="[^"]+"', 'android:label="FocusNest"', s, count=1)
           if 'android.permission.RECORD_AUDIO' not in s:
               s=re.sub(r'(<manifest\b[^>]*>)', r'\1\n    <uses-permission android:name="android.permission.RECORD_AUDIO"/>', s, count=1)
           if 'android.permission.POST_NOTIFICATIONS' not in s:
@@ -234,7 +234,7 @@ jobs:
           if 'android.permission.SCHEDULE_EXACT_ALARM' not in s:
               s=re.sub(r'(<manifest\b[^>]*>)', r'\1\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>', s, count=1)
           alarm_receiver='''<receiver android:name=".AlarmReceiver" android:exported="false"/>'''
-          s=s.replace('</application>',alarm_receiver+'<receiver android:name=".PlannerWidgetProvider" android:exported="true" android:label="Nishora"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/suru_widget_info"/></receiver></application>')
+          s=s.replace('</application>',alarm_receiver+'<receiver android:name=".PlannerWidgetProvider" android:exported="true" android:label="FocusNest"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/suru_widget_info"/></receiver></application>')
           p.write_text(s)
           PY
       - name: Build APK
@@ -254,16 +254,16 @@ jobs:
           "$APKSIGNER" verify --verbose "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: nishora-apk
+          name: focusnest-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
       - name: Publish latest APK release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: clean-rebuild
-          name: Nishora — Clean Rebuild
+          name: FocusNest — Clean Rebuild
           body: |
-            Clean offline-first Android build of Nishora.
+            Clean offline-first Android build of FocusNest.
             This is a debug-signed sideload APK.
           files: android/app/build/outputs/apk/debug/app-debug.apk
           overwrite_files: true
