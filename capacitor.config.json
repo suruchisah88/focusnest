@@ -1,0 +1,6 @@
+{
+  "appId": "com.suru.dayplannerfresh",
+  "appName": "Suru Day Planner",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
