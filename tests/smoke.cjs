@@ -56,7 +56,7 @@ const assert = require('node:assert/strict');
       d.setHours(10, 0, 0, 0);
       const local = new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,16);
       await page.locator('#alarm-form [name="at"]').fill(local);
-      await page.locator('#alarm-form button[type="submit"]').click();
+      await page.locator('#alarm-form button').click();
       await page.getByText('QA Study Alarm', {exact:true}).waitFor();
       assert.equal(await page.evaluate(() => window.__scheduledAlarm?.title), 'QA Study Alarm');
     });
