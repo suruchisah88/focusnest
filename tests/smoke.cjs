@@ -52,7 +52,7 @@ const assert = require('node:assert/strict');
       for (const dayBox of await page.locator('#folder-schedule-form [name="weekday"]').all()) await dayBox.uncheck();
       await page.locator('#folder-schedule-form [name="weekday"][value="'+weekday+'"]').check();
       await page.locator('#folder-schedule-form button[type="submit"]').click();
-      await page.locator('.row-main b').filter({hasText:'QA Nested Folder'}).waitFor();
+      await page.locator('.row-main b').filter({hasText:'QA Nested Folder'}).first().waitFor();
       const toggle = page.locator('[data-action^="toggle-learning-session:"]').first();
       await toggle.waitFor();
       await toggle.click();
