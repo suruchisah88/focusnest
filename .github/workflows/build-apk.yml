@@ -26,6 +26,18 @@ jobs:
           test -s www/index.html
           ! grep -Eq '<script[^>]+src=|^import ' www/index.html
           grep -q '<script>' www/index.html
+      - name: Validate planner JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          source = Path('www/index.html').read_text()
+          match = re.search(r'<script>([\\s\\S]*?)</script>', source)
+          if not match:
+              raise SystemExit('Planner script not found')
+          Path('/tmp/suru-planner.js').write_text(match.group(1))
+          PY
+          node --check /tmp/suru-planner.js
       - name: Install and create Android project
         run: |
           npm install --no-audit --no-fund
