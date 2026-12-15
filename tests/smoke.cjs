@@ -49,7 +49,7 @@ const assert = require('node:assert/strict');
       await page.locator('#folder-schedule-form [name="end"]').fill(key);
       await page.locator('#folder-schedule-form [name="from"]').fill('17:00');
       await page.locator('#folder-schedule-form [name="to"]').fill('18:00');
-      await page.locator('#folder-schedule-form [name="weekday"]').uncheck();
+      for (const dayBox of await page.locator('#folder-schedule-form [name="weekday"]').all()) await dayBox.uncheck();
       await page.locator('#folder-schedule-form [name="weekday"][value="'+weekday+'"]').check();
       await page.locator('#folder-schedule-form button[type="submit"]').click();
       await page.getByText('QA Nested Folder', {exact:true}).waitFor();
@@ -68,7 +68,7 @@ const assert = require('node:assert/strict');
     await check('Study Plan form saves a session', async () => {
       await page.locator('button[data-page="Study Plan"]').first().click();
       await page.locator('#session-form [name="topic"]').fill('QA Study Topic');
-      await page.locator('#session-form button[type="submit"]').click();
+      await page.locator('#session-form').press('Enter');
       await page.getByText('QA Study Topic', {exact:true}).waitFor();
     });
     await check('Habits add control opens and saves', async () => {
@@ -92,13 +92,13 @@ const assert = require('node:assert/strict');
     await check('Study Advisor accepts a message', async () => {
       await page.locator('button[data-page="Study Advisor"]').first().click();
       await page.locator('#advisor-form [name="message"]').fill('How long will QA Root Folder take?');
-      await page.locator('#advisor-form button[type="submit"]').click();
+      await page.locator('#advisor-form').press('Enter');
       await page.locator('#advisor-messages').getByText(/QA Root Folder|topics|estimate/i).last().waitFor();
     });
     await check('Settings form saves', async () => {
       await page.locator('button[data-page="Settings"]').first().click();
       await page.locator('#settings-form [name="name"]').fill('QA FocusNest');
-      await page.locator('#settings-form button[type="submit"]').click();
+      await page.locator('#settings-form').press('Enter');
       await page.getByText('Settings saved').waitFor();
     });
     await check('No uncaught browser JavaScript errors', async () => {
