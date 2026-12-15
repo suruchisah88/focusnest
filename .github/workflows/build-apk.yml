@@ -68,13 +68,22 @@ jobs:
           import org.json.JSONObject;
           import java.util.ArrayList;
           public class MainActivity extends BridgeActivity {
+            private PlannerWidgetBridge plannerWidgetBridge;
             private static final int VOICE_REQUEST=7412;
             private static final int VOICE_PERMISSION=7413;
             @Override public void onCreate(Bundle savedInstanceState) {
               super.onCreate(savedInstanceState);
-              getBridge().getWebView().addJavascriptInterface(new PlannerWidgetBridge(), "SuruWidget");
+              plannerWidgetBridge=new PlannerWidgetBridge();
+              getBridge().getWebView().addJavascriptInterface(plannerWidgetBridge, "SuruWidget");
               getBridge().getWebView().addJavascriptInterface(new VoiceBridge(), "SuruVoice");
               getBridge().getWebView().addJavascriptInterface(new AlarmBridge(), "SuruAlarm");
+            }
+            @Override public void onBackPressed(){
+              if(plannerWidgetBridge!=null && plannerWidgetBridge.canGoBack){
+                getBridge().getWebView().evaluateJavascript("window.focusNestAndroidBack && window.focusNestAndroidBack()",null);
+                return;
+              }
+              super.onBackPressed();
             }
             private void launchVoiceRecognition(){
               try {
@@ -133,6 +142,8 @@ jobs:
               }
             }
             public class PlannerWidgetBridge {
+              volatile boolean canGoBack=false;
+              @JavascriptInterface public void setCanGoBack(boolean value){canGoBack=value;}
               @JavascriptInterface public void update(String json) {
                 try {
                   JSONObject root = new JSONObject(json);
