@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101713">
-<meta name="description" content="Suru Day Planner — plan your day, study, build habits and focus.">
-<title>Suru Day Planner</title>
+<meta name="theme-color" content="#183b35">
+<meta name="description" content="Dayora — your calm space to plan, focus, and make every day count.">
+<title>Dayora</title>
 <style>
 :root{color-scheme:dark;--bg:#f4f8f2;--panel:#ffffff;--panel2:#edf5ec;--line:#dce8da;--text:#233328;--muted:#738276;--green:#70b77a;--green2:#e1f2e2;--gold:#edbd65;--red:#df8178}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
@@ -63,10 +63,86 @@ header{background:rgba(255,255,255,.92);backdrop-filter:blur(16px)}
  .week-cards{gap:5px}.week-card{padding:8px 2px;border-radius:11px}.week-card strong{font-size:15px}.ring{width:39px;height:39px}.ring:before{inset:4px}
  .day-task-columns{grid-template-columns:1fr}.habit-table{font-size:10px}.habit-table th:first-child{width:29%}.habit-tick{width:21px;height:21px}
 }
+
+/* DAYORA identity refresh — presentation only; planner behavior stays unchanged */
+:root{--bg:#f5f4ee;--panel:#ffffff;--panel2:#edf3ed;--line:#e5e9e1;--text:#233a35;--muted:#7d8d85;--green:#5c947c;--green2:#e7f1e9;--gold:#e8b85f;--red:#d77d72;color-scheme:light}
+body{background:radial-gradient(ellipse at 82% 0%,#e7eee6 0%,transparent 32%),#f5f4ee;color:#233a35;letter-spacing:.01em}
+header{height:70px;padding:0 max(18px,calc((100vw - 1180px)/2));background:rgba(255,255,255,.94);border-bottom:1px solid #e4e9e1;box-shadow:0 5px 24px #203d3210;backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:850;letter-spacing:-.8px;color:#203d36}
+.brand .brand-symbol{display:inline-flex;width:38px;height:38px;flex:0 0 38px}
+.brand .brand-symbol svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 7px #183b3525)}
+.brand .brand-name{color:#203d36}
+.voice-launch{background:#e9f2eb;color:#315f4c;border:1px solid #d8e7da;border-radius:999px;padding:9px 14px}
+#save-status{color:#829188;font-size:11px}
+.layout{max-width:1220px;grid-template-columns:218px minmax(0,1fr);gap:24px;padding-top:25px}
+.sidebar{top:96px}
+.nav{gap:7px}
+.nav button{border-radius:13px;padding:12px 13px;color:#71827a;transition:background .18s ease,color .18s ease,transform .18s ease}
+.nav button.active{background:#e7f1e9;border-color:#d5e6d8;color:#285b49}
+.nav button:hover{transform:translateX(2px);background:#f0f5ef;color:#315e4c}
+.nav .ico{color:#6b9b83}
+.side-note{background:linear-gradient(145deg,#f0f5ed,#fbfaf4);border:1px solid #e2e9de;border-radius:16px}
+.side-note b{color:#376c55}
+.page-head{margin-bottom:20px}
+.eyebrow{color:#6d9b80;letter-spacing:1.7px}
+.page-head h1{font-size:clamp(25px,3vw,32px);letter-spacing:-1.2px;color:#203d36}
+.sub{color:#839188;line-height:1.55}
+.card,.panel{border:1px solid #e5eae2;border-radius:18px;box-shadow:0 9px 28px #233a350a}
+.panel{padding:19px}
+.btn{border-radius:12px;transition:transform .15s ease,box-shadow .15s ease}
+.btn:active,.shortcut:active{transform:scale(.98)}
+.btn.primary{background:#326b54;border-color:#326b54;color:white;box-shadow:0 5px 12px #326b5420}
+.btn.primary:hover{background:#285a46}
+.dashboard-hero{min-height:174px;padding:25px 27px;border:1px solid #dce8d9;border-radius:23px;background:linear-gradient(118deg,#e3f0e3 0%,#f2f4e9 56%,#fbf1df 100%);box-shadow:0 12px 30px #314e3810}
+.dashboard-hero:after{width:210px;height:210px;right:8%;top:-110px;background:#ffffff80;border:1px solid #ffffffaa}
+.dashboard-hero h2{font-size:clamp(23px,3vw,30px);color:#23483a;letter-spacing:-1px}
+.dashboard-hero p{font-size:13px;color:#647e6c;line-height:1.5}
+.hero-date{color:#496f5b;font-size:12px;line-height:1.7}
+.front-metrics{gap:12px}
+.front-metric{border:1px solid #e5eae2;border-radius:16px;padding:16px;background:linear-gradient(145deg,#fff,#fbfcf8);box-shadow:0 7px 22px #233a3508}
+.front-metric b{color:#326b54;font-size:24px}
+.progress{background:#edf1e9;height:8px;border-radius:99px}
+.progress span{background:linear-gradient(90deg,#79b48c,#39775d)}
+.week-cards{gap:9px}
+.week-card{border-color:#e5eae2;border-radius:15px;box-shadow:0 4px 12px #243c3008;transition:transform .15s ease,border-color .15s ease}
+.week-card:hover{transform:translateY(-2px);border-color:#b9d5c0}
+.week-card.today{background:#eaf3e8;border-color:#9fc8a7}
+.day-task-box{border:1px solid #e7ece4;border-radius:15px;background:#fbfcf8}
+.habit-table td{background:#f6f8f3}
+.habit-tick{border-radius:8px;border-color:#c8d9ca}
+.habit-tick.checked{background:#4e9871;border-color:#4e9871}
+.folder-card{border-color:#e4eae1;border-radius:16px;background:linear-gradient(145deg,#fff,#fafcf8);box-shadow:0 5px 18px #203d3208;transition:transform .15s ease,border-color .15s ease}
+.folder-card:hover{transform:translateY(-2px);border-color:#b9d7c0}
+.folder-icon{background:#e9f2e8;color:#3f805e;border-radius:12px}
+.field input,.field textarea,.field select{border-color:#e2e9e1;background:#fbfcf9;border-radius:11px;padding:11px 12px}
+.shortcuts .shortcut{border-radius:15px;border-color:#e3eae0;background:linear-gradient(145deg,#f1f6ef,#fff);padding:17px 10px}
+.toast{background:#23483a;color:#fff;box-shadow:0 9px 25px #183b3528}
+.voice-panel{border-color:#dfe9df;border-radius:22px;box-shadow:0 22px 65px #183b3525}
+.voice-status{background:#edf5ec;color:#315d47;border-radius:13px}
+@media(max-width:760px){
+ header{height:62px;padding:0 14px}
+ .brand{font-size:19px}
+ .brand .brand-symbol{width:35px;height:35px;flex-basis:35px}
+ .layout{padding:17px 13px 98px}
+ .page-head h1{font-size:25px}
+ .dashboard-hero{min-height:155px;padding:19px;border-radius:19px}
+ .dashboard-hero h2{font-size:23px;max-width:240px}
+ .hero-date{font-size:10px}
+ .front-metrics{gap:8px}
+ .front-metric{padding:11px;border-radius:13px}
+ .front-metric b{font-size:20px}
+ .week-cards{gap:5px}
+ .week-card{padding:8px 2px}
+ .ring{width:39px;height:39px}
+ .panel{padding:15px;border-radius:16px}
+ .folder-card{padding:13px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 </style>
 </head>
 <body>
-<header><div class="brand"><span>✳</span> Suru Day Planner</div><div class="header-right"><button class="voice-launch" id="voice-launch" type="button" onclick="window.suruStartVoice()">🎙 <span>Voice</span></button><span id="save-status">● Saved on this device</span></div></header>
+<header><div class="brand"><span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 40 40" role="img"><rect width="40" height="40" rx="13" fill="#183b35"/><path d="M10 8h10c8 0 13 5 13 12S28 32 20 32H10V8zm7 6v12h3c4 0 7-2 7-6s-3-6-7-6h-3z" fill="#f4f3e9"/><circle cx="29" cy="10" r="3" fill="#f2c56f"/></svg></span><span class="brand-name" aria-label="Dayora home">Dayora</span></div><div class="header-right"><button class="voice-launch" id="voice-launch" type="button" onclick="window.suruStartVoice()">🎙 <span>Voice</span></button><span id="save-status">● Saved on this device</span></div></header>
 <div class="layout"><aside class="sidebar"><nav class="nav" id="side-nav"></nav><div class="side-note"><b>Small steps add up.</b><br>Your planner works offline and saves changes on this device.</div></aside><main id="app" aria-live="polite"></main></div>
 <nav class="mobile-nav" id="mobile-nav"></nav>
 <script>
@@ -109,7 +185,7 @@ function render(){({Overview:overview,'My Tasks':tasksPage,Folders:foldersPage,'
 function addPrompt(kind){let v;if(kind==='add-task'){let title=prompt('Task name:');if(!title)return;let subject=prompt('Subject (optional):','General')||'General';let date=prompt('Date (YYYY-MM-DD):',selectedDate)||selectedDate;let time=prompt('Time (HH:MM, optional):','');data.tasks.push({id:id(),title,subject,date,time,done:false})}else if(kind==='new-folder'){v=prompt('Folder name:');if(v&&v.trim())data.folders.push({id:id(),name:v.trim(),kind:'Custom',topics:[]})}else if(kind==='add-folder-topics'){let f=data.folders.find(x=>x.id===selectedFolderId);if(!f)return;v=prompt('Enter topics, one per line:');if(v!==null)v.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach(title=>{if(!f.topics.some(t=>t.title.toLowerCase()===title.toLowerCase()))f.topics.push({id:id(),title,estimatedMinutes:60,done:false,completedAt:null})})}else if(kind==='add-habit'){v=prompt('Habit name:');if(v)data.habits.push({id:id(),name:v})}else if(kind==='add-subject'){v=prompt('Subject name:');if(v&&!data.subjects.includes(v))data.subjects.push(v)}else if(kind==='add-note'){let title=prompt('Note title:');if(!title)return;let body=prompt('Write your note:');if(body!==null)data.notes.push({id:id(),title,body,subject:'General',date:today()})}else if(kind==='add-goal'){let name=prompt('Goal name:');if(!name)return;let target=Math.max(1,Number(prompt('Target number:','5'))||5);let unit=prompt('Unit (chapters, topics, hours):','topics')||'topics';data.goals.push({id:id(),name,target,unit,progress:0})}save();render()}
 
 let voicePanel=null,voiceRecognition=null;
-function voiceMessage(text){if(!voicePanel){voicePanel=document.createElement('section');voicePanel.className='voice-panel';voicePanel.innerHTML='<h3>🎙 Suru Voice Assistant</h3><p>Speak naturally. Try: “Add Python to Interview folder on 15 January” or “I completed arrays in College”.</p><div class="voice-status" id="voice-status">Tap Start listening and speak your command.</div><div class="voice-actions"><button type="button" id="voice-again">Start listening</button><button type="button" class="voice-close" id="voice-close">Close</button></div>';document.body.appendChild(voicePanel);voicePanel.querySelector('#voice-close').onclick=()=>{try{voiceRecognition?.stop()}catch{}voicePanel?.remove();voicePanel=null};voicePanel.querySelector('#voice-again').onclick=startVoiceListening}voicePanel.querySelector('#voice-status').textContent=text}
+function voiceMessage(text){if(!voicePanel){voicePanel=document.createElement('section');voicePanel.className='voice-panel';voicePanel.innerHTML='<h3>🎙 Dayora Voice Assistant</h3><p>Speak naturally. Try: “Add Python to Interview folder on 15 January” or “I completed arrays in College”.</p><div class="voice-status" id="voice-status">Tap Start listening and speak your command.</div><div class="voice-actions"><button type="button" id="voice-again">Start listening</button><button type="button" class="voice-close" id="voice-close">Close</button></div>';document.body.appendChild(voicePanel);voicePanel.querySelector('#voice-close').onclick=()=>{try{voiceRecognition?.stop()}catch{}voicePanel?.remove();voicePanel=null};voicePanel.querySelector('#voice-again').onclick=startVoiceListening}voicePanel.querySelector('#voice-status').textContent=text}
 function setVoiceStatus(text){if(voicePanel)voicePanel.querySelector('#voice-status').textContent=text}
 function parseVoiceDate(s){let low=s.toLowerCase(),now=new Date();if(/\btoday\b/.test(low))return today();if(/\btomorrow\b/.test(low)){now.setDate(now.getDate()+1);return dateKey(now)}let iso=low.match(/\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/);if(iso)return iso[1]+'-'+String(iso[2]).padStart(2,'0')+'-'+String(iso[3]).padStart(2,'0');let months='january february march april may june july august september october november december'.split(' '),m=low.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december)(?:\s+(20\d{2}))?\b|\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s+(20\d{2}))?\b/i);if(!m)return null;let day=Number(m[1]||m[5]),month=months.indexOf((m[2]||m[4]).toLowerCase()),year=Number(m[3]||m[6]||now.getFullYear()),d=new Date(year,month,day);if(!m[3]&&!m[6]&&d<new Date(now.getFullYear(),now.getMonth(),now.getDate()))d.setFullYear(year+1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
