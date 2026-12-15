@@ -117,13 +117,71 @@ function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2
 function parseVoiceTimes(s){let part=(s.match(/\b(?:from|between|at)\s+(.+?)(?=\s+\b(?:on|in|for)\b|$)/i)||[])[1]||'';let matches=[...part.matchAll(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/gi)],out=[];for(let m of matches){let n=Number(m[1]),min=Number(m[2]||0),ap=(m[3]||'').toLowerCase();if(n>23||min>59)continue;if(ap==='pm'&&n<12)n+=12;if(ap==='am'&&n===12)n=0;if(!ap&&n>=1&&n<=11)n+=12;out.push(String(n).padStart(2,'0')+':'+String(min).padStart(2,'0'))}return out.slice(0,2)}
 function findVoiceFolder(s){let low=s.toLowerCase();return data.folders.find(f=>low.includes(f.name.toLowerCase()))||data.folders.find(f=>f.kind&&low.includes(f.kind.toLowerCase()))||data.folders.find(f=>f.name.toLowerCase()==='college'&&/\bcollege\b/.test(low))||null}
 function voiceTopic(f,name){let t=f.topics.find(x=>x.title.toLowerCase()===name.trim().toLowerCase());if(!t){t={id:id(),title:name.trim(),estimatedMinutes:60,done:false,completedAt:null};f.topics.push(t)}return t}
-function executeVoiceCommand(raw){let s=raw.trim(),low=s.toLowerCase(),f=findVoiceFolder(s),date=parseVoiceDate(s),times=parseVoiceTimes(s);if(!s)return 'I did not hear a command. Please try again.';
-let create=low.match(/(?:create|make|add)\s+(?:a\s+)?folder\s+(?:called\s+|named\s+)?(.+)/i);if(create){let name=create[1].replace(/\b(folder|please)\b/gi,'').trim();if(!name)return 'Please say the folder name.';let made={id:id(),name,kind:'Custom',topics:[]};data.folders.push(made);save();render();return 'Created your “'+name+'” folder.'}
-if(/\b(show|open|view)\b/.test(low)&&/\b(progress|folder)\b/.test(low)){if(!f)return 'I could not identify the folder. Say its exact folder name.';selectedFolderId=f.id;page='Folder Details';save();render();return 'Opening '+f.name+' progress. '+f.topics.filter(t=>t.done).length+' of '+f.topics.length+' topics completed.'}
-let completed=/\b(completed|finished|done|i have done|i finished)\b/.test(low);let topicPhrase=s.replace(/^(please\s+)?(i\s+)?(have\s+)?(completed|finished|done|add|schedule|study|studied|i will complete|i'll complete)\s+/i,'').replace(/\b(in|to|into)\s+.+$/i,'').replace(/\b(on|at|from)\s+.+$/i,'').trim();if(f&&completed&&topicPhrase){let t=voiceTopic(f,topicPhrase);t.done=true;t.completedAt=today();data.learningSessions.filter(x=>x.folderId===f.id&&x.topicId===t.id).forEach(x=>{x.done=true;x.completedAt=today()});save();render();return 'Marked '+t.title+' complete in '+f.name+'. Your folder progress is now '+pct(f.topics.filter(x=>x.done).length,f.topics.length)+'%.'}
-if(f){let addMatch=s.match(/\b(?:add|schedule|study|learn|prepare)\s+(.+?)(?:\s+(?:in|to|into)\s+.+)?(?:\s+(?:on|for)\s+.+)?$/i);let topic=topicPhrase;if(!topic||/^(the|my|a|an)$/i.test(topic))return 'Please say which topic you want to add.';let t=voiceTopic(f,topic);if(completed){t.done=true;t.completedAt=today()}else{let start=times[0]||(f.schedule?.from)||'19:00',end=times[1]||(f.schedule?.to)||'20:00',mins=x=>{let a=x.split(':').map(Number);return a[0]*60+a[1]},dur=Math.max(15,mins(end)-mins(start));let day=date||today();data.learningSessions.push({id:id(),folderId:f.id,topicId:t.id,topicName:t.title,date:day,startTime:start,endTime:end,minutes:dur,done:false});}save();render();return completed?'Marked '+t.title+' complete in '+f.name+'.':'Added '+t.title+' to '+f.name+(date?' on '+date:' for '+today())+'; '+(times.length?'scheduled '+times[0]+'–'+(times[1]||''):'added to your shared calendar')+'.'}
-let generic=s.match(/(?:add|create|remind me about|schedule)\s+(?:a\s+)?(?:task\s+)?(.+?)(?:\s+on\s+(.+?))?(?:\s+at\s+(.+))?$/i);if(generic){let title=generic[1].replace(/\b(on|at)\b.*$/i,'').trim();if(title){data.tasks.push({id:id(),title,subject:'General',date:date||selectedDate,time:times[0]||'',done:false});save();render();return 'Added '+title+' to your shared calendar for '+(date||selectedDate)+'.'}}
-return 'I heard: “'+s+'” but could not safely match it to an action. Try “add Python to Interview folder on 15 January” or “I completed arrays in College”.'}
+function voiceAlarmForSession(session){
+  const choices=[{label:'At the start time',minutes:0},{label:'5 minutes earlier',minutes:5},{label:'10 minutes earlier',minutes:10},{label:'15 minutes earlier',minutes:15},{label:'No alarm',minutes:null}];
+  const saved=data.settings?.alarmLeadMinutes??0;
+  const current=choices.findIndex(x=>x.minutes===saved);
+  const menu=choices.map((x,i)=>(i+1)+'. '+x.label).join('\n');
+  let answer=prompt('When should your alarm ring?\n'+menu+'\n6. Custom minutes earlier',String(current>=0?current+1:1));
+  if(answer===null)return false;
+  let lead=null;
+  if(answer.trim()==='6'){let custom=prompt('How many minutes earlier?','10');if(custom===null)return false;lead=Math.max(0,Math.min(1440,Number(custom)||0));}
+  else {let choice=choices[Number(answer)-1];if(!choice){toast('Please choose a valid alarm option.');return false;}lead=choice.minutes;}
+  data.settings.alarmLeadMinutes=lead;
+  if(lead!==null){
+    const startAt=new Date(session.date+'T'+session.startTime+':00');
+    const trigger=startAt.getTime()-lead*60000;
+    if(trigger>Date.now()&&window.SuruAlarm?.schedule)window.SuruAlarm.schedule(session.id,trigger,session.topicName+' study session');
+    else if(trigger>Date.now())toast('Android alarm support is unavailable in this build.');
+    else toast('This session starts in the past, so no alarm was set.');
+  }
+  return true;
+}
+function cleanVoiceTopic(s,f){
+  let v=s.replace(/^(please\s+)?(i\s+will\s+|i'll\s+|i\s+am\s+going\s+to\s+)?(add|create|schedule|study|learn|prepare|complete|completed|finish|finished|mark)\s+/i,'');
+  if(f){const folderPattern=f.name.split(/\s+/).join('\\s+');v=v.replace(new RegExp('\\b(?:in|to|into)\\s+(?:my\\s+)?'+folderPattern+'(?:\\s+folder)?\\b','i'),'');v=v.replace(new RegExp('\\b'+folderPattern+'\\b','i'),'');}
+  v=v.replace(/\b(folder|preparation folder)\b/ig,'');
+  v=v.replace(/\b(on|for)\s+(today|tomorrow|\d{1,2}(?:st|nd|rd|th)?\s+[a-z]+(?:\s+20\d{2})?|[a-z]+\s+\d{1,2}(?:st|nd|rd|th)?|20\d{2}-\d{2}-\d{2})\b.*$/i,'');
+  v=v.replace(/\bfrom\s+\d{1,2}(?::\d{2})?\s*(?:am|pm)?\s*(?:to|until|-)\s*\d{1,2}(?::\d{2})?\s*(?:am|pm)?\b.*$/i,'');
+  v=v.replace(/\b(at|from)\s+\d{1,2}(?::\d{2})?\s*(?:am|pm)?\b.*$/i,'');
+  return v.replace(/^(the|my|a|an)\s+/i,'').replace(/[,.!?]+$/,'').trim();
+}
+function executeVoiceCommand(raw){
+  const s=raw.trim(),low=s.toLowerCase(),f=findVoiceFolder(s),date=parseVoiceDate(s),times=parseVoiceTimes(s);
+  if(!s)return 'I did not hear a command. Please try again.';
+  const create=low.match(/(?:create|make|add)\s+(?:a\s+)?folder\s+(?:called\s+|named\s+)?(.+)/i);
+  if(create){const name=create[1].replace(/\b(folder|please)\b/gi,'').trim();if(!name)return 'Please say the folder name.';data.folders.push({id:id(),name,kind:'Custom',topics:[]});save();render();return 'Created your “'+name+'” folder.';}
+  if(/\b(show|open|view)\b/.test(low)&&/\b(progress|folder)\b/.test(low)){if(!f)return 'I could not identify the folder. Say its exact folder name.';selectedFolderId=f.id;page='Folder Details';save();render();return 'Opening '+f.name+' progress.';}
+  const completed=/\b(completed|finished|done|i have done|i finished|mark .* complete)\b/.test(low);
+  const scheduleIntent=/\b(schedule|book|plan a session|study session|from)\b/.test(low)||(!!date&&times.length>=2);
+  const explicitTask=/\b(task|to-?do|remind me)\b/.test(low);
+  const topic=cleanVoiceTopic(s,f);
+  if(completed&&f&&topic){const t=voiceTopic(f,topic);t.done=true;t.completedAt=today();data.learningSessions.filter(x=>x.folderId===f.id&&x.topicId===t.id).forEach(x=>{x.done=true;x.completedAt=today()});save();render();return 'Marked '+t.title+' complete in '+f.name+'.';}
+  if(scheduleIntent){
+    if(!date)return 'Which date should I put this study session on? Please say a date, such as 18 December.';
+    if(times.length<2)return 'What start and end time should I use? For example, from 5 PM to 7 PM.';
+    if(!topic)return 'Which subject or topic is this study session for?';
+    const t=f?voiceTopic(f,topic):{id:id(),title:topic,estimatedMinutes:60,done:false,completedAt:null};
+    const minutes=x=>{const a=x.split(':').map(Number);return a[0]*60+a[1];};
+    const duration=minutes(times[1])-minutes(times[0]);
+    if(duration<=0)return 'The end time must be later than the start time. Please say the time range again.';
+    const session={id:id(),folderId:f?.id||null,topicId:t.id,topicName:t.title,date,startTime:times[0],endTime:times[1],minutes:duration,done:false};
+    if(!data.learningSessions.some(x=>x.date===date&&x.startTime===times[0]&&x.topicName.toLowerCase()===t.title.toLowerCase()))data.learningSessions.push(session);
+    if(!voiceAlarmForSession(session))return 'The session was not saved because the alarm choice was cancelled.';
+    save();selectedDate=date;month=new Date(date+'T12:00:00');render();
+    return 'Scheduled '+t.title+' on '+date+' from '+times[0]+' to '+times[1]+(f?' in '+f.name:'')+'. It is now in your Calendar.';
+  }
+  if(f&&!explicitTask&&/\b(add|create|put|include|learn|prepare|study)\b/.test(low)){
+    if(!topic)return 'Which topic should I add to '+f.name+'?';
+    const t=voiceTopic(f,topic);save();render();return 'Added '+t.title+' to '+f.name+' topics. I did not add it to Today’s Tasks.';
+  }
+  if(explicitTask){
+    const title=s.replace(/^(please\s+)?(add|create|remind me about|make)\s+(?:a\s+)?(?:task|to-?do)?\s*/i,'').replace(/\b(on|at)\b.*$/i,'').trim();
+    if(!title)return 'What should the task be called?';
+    data.tasks.push({id:id(),title,subject:'General',date:date||selectedDate,time:times[0]||'',done:false});save();render();return 'Added the task “'+title+'” to '+(date||selectedDate)+'.';
+  }
+  return 'I heard: “'+s+'” but I am not sure which action you mean. Say “add DSA to Interview Preparation” for a topic, or “schedule DSA on 18 December from 5 PM to 7 PM” for a calendar session.';
+}
 function handleVoiceResult(text){if(/\\b(how long|how much time|when will|expected finish|estimate|suggest|progress)\\b/i.test(text)){let answer=advisorReply(text);data.advisorMessages||=[];data.advisorMessages.push({role:'user',text},{role:'assistant',text:answer});data.advisorMessages=data.advisorMessages.slice(-30);save();page='Study Advisor';render();setVoiceStatus('Heard: “'+text+'”\\n\\n'+answer);return}setVoiceStatus('Heard: “'+text+'”\\n\\n'+executeVoiceCommand(text))}
 window.suruVoiceResult=handleVoiceResult;
 window.suruVoiceError=function(msg){setVoiceStatus(msg||'Voice recognition was cancelled.');};
