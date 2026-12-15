@@ -39,7 +39,11 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          echo '--- app/build.gradle ---'
+          nl -ba app/build.gradle | head -35
+          echo '--- capacitor.build.gradle ---'
+          nl -ba app/capacitor.build.gradle | head -60 || true
+          ./gradlew --no-daemon assembleDebug --stacktrace
       - name: Verify APK
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
