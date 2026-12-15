@@ -40,6 +40,22 @@ const assert = require('node:assert/strict');
       await page.locator('[data-action="add-inside"]').click();
       await page.getByText('QA Nested Folder', {exact:true}).waitFor();
     });
+    await check('Voice assistant searches for a spoken folder name', async () => {
+      await page.evaluate(() => window.suruAssistantOpen());
+      await page.locator('#assistant-search').click();
+      await page.evaluate(() => window.suruVoiceResult('QA Root Folder'));
+      await page.getByText('QA Root Folder', {exact:true}).first().waitFor();
+      assert.match(await page.locator('#app').innerText(), /QA Root Folder/);
+    });
+    await check('Voice assistant collects subject, date and time for calendar', async () => {
+      await page.evaluate(() => { window.suruAssistantOpen(); });
+      await page.locator('#assistant-calendar').click();
+      await page.evaluate(() => { window.prompt = () => '5'; window.suruVoiceResult('DSA'); });
+      await page.evaluate(() => window.suruVoiceResult('tomorrow'));
+      await page.evaluate(() => window.suruVoiceResult('from 5 PM to 7 PM'));
+      await page.getByText('DSA', {exact:false}).first().waitFor();
+      assert.match(await page.locator('#app').innerText(), /DSA/);
+    });
     await check('Folder timetable creates sessions and completion toggle works', async () => {
       await page.locator('[data-action="page:Folder Timetable"]').click();
       const d = new Date(); d.setDate(d.getDate()+1);
