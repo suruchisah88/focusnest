@@ -1,8 +1,8 @@
 {
-  "name": "nishora-planner",
+  "name": "focusnest-planner",
   "version": "2.0.0",
   "private": true,
-  "description": "Nishora — a calm personal planner for study, habits and focus",
+  "description": "FocusNest — a calm personal planner for study, habits and focus",
   "scripts": {
     "build": "echo Static app ready",
     "android:sync": "cap sync android"
