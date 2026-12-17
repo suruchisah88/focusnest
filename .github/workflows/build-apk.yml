@@ -1,4 +1,4 @@
-name: Build Suru Day Planner APK
+name: Build Suru Day Planner APK # validates the complete reference-inspired planner
 
 on:
   workflow_dispatch:
