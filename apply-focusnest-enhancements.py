@@ -1,10 +1,9 @@
 from pathlib import Path
 import shutil, sys
 root=Path(sys.argv[1])
-# Install additive UI assets into the extracted app package without changing app.js.
 assets=Path(__file__).parent
-shutil.copy2(assets/'focusnest-soft.css',root/'www'/'focusnest-soft.css')
-shutil.copy2(assets/'focusnest-reminders.js',root/'www'/'focusnest-reminders.js')
+shutil.copy2(assets/'focusnest-soft.css',root/'focusnest-soft.css')
+shutil.copy2(assets/'focusnest-reminders.js',root/'focusnest-reminders.js')
 p=root/'index.html'
 s=p.read_text(encoding='utf-8')
 if 'focusnest-soft.css' not in s:
