@@ -76,6 +76,9 @@ jobs:
         working-directory: source
         run: npx cap add android
 
+      - name: Install native reminder scheduler and receivers
+        run: python3 apply-native-reminders.py source
+
       - name: Set supported Android SDK levels
         working-directory: source
         run: |
