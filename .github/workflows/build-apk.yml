@@ -41,6 +41,7 @@ jobs:
           python3 apply-focus-protection.py source && python3 apply-calendar-theme.py source && python3 apply-home-dashboard.py source
           python3 fix-blank-screen.py source
           python3 apply-focusnest-enhancements.py source
+          python3 apply-data-preservation.py source
           mkdir -p source/native/android/app/src/main/java/com/suru/dayplanner
           cp native/android/app/src/main/java/com/suru/dayplanner/AppLauncherPlugin.java source/native/android/app/src/main/java/com/suru/dayplanner/
           node --check source/app.js
