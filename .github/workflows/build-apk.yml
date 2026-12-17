@@ -1,8 +1,10 @@
-name: Build Suru Day Planner APK
+name: Build Suru Day Planner APK # validates the complete reference-inspired planner
 
 on:
   workflow_dispatch:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
 
 permissions:
@@ -38,9 +40,13 @@ jobs:
         run: |
           python3 apply-focus-protection.py source && python3 apply-calendar-theme.py source && python3 apply-home-dashboard.py source
           python3 fix-blank-screen.py source
+          python3 apply-focusnest-enhancements.py source
+          python3 apply-data-preservation.py source
           mkdir -p source/native/android/app/src/main/java/com/suru/dayplanner
           cp native/android/app/src/main/java/com/suru/dayplanner/AppLauncherPlugin.java source/native/android/app/src/main/java/com/suru/dayplanner/
           node --check source/app.js
+          node --check source/focusnest-reminders.js
+          node --check source/focusnest-life-widgets.js
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -72,6 +78,9 @@ jobs:
       - name: Create Android project
         working-directory: source
         run: npx cap add android
+
+      - name: Install native reminder scheduler and receivers
+        run: python3 apply-native-reminders.py source
 
       - name: Set supported Android SDK levels
         working-directory: source
