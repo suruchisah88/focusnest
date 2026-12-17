@@ -44,6 +44,8 @@ jobs:
           mkdir -p source/native/android/app/src/main/java/com/suru/dayplanner
           cp native/android/app/src/main/java/com/suru/dayplanner/AppLauncherPlugin.java source/native/android/app/src/main/java/com/suru/dayplanner/
           node --check source/app.js
+          node --check source/focusnest-reminders.js
+          node --check source/focusnest-life-widgets.js
 
       - name: Setup Node
         uses: actions/setup-node@v4
