@@ -10,7 +10,7 @@ function render(){
  if(!content||!content.querySelector('.home-hero'))return;
  if(content.querySelector('#fn-life-widgets'))return;
  const {day}=data();
- const cups=Math.max(0,Math.min(12,Number(day.cups)||0));
+ const cups=Math.max(0,Math.min(8,Number(day.cups)||0));
  const mood=day.mood||'';
  const book=day.book||'';
  const pages=Math.max(0,Number(day.pages)||0),total=Math.max(1,Number(day.total)||100);
@@ -44,7 +44,7 @@ function update(patch){const all=read();all[today()]={...(all[today()]||{}),...p
 function bind(){
  const root=document.getElementById('fn-life-widgets');if(!root||root.dataset.bound)return;root.dataset.bound='1';
  root.addEventListener('click',e=>{
-  const water=e.target.closest('[data-water]');if(water){const {day}=data();let n=Number(day.cups)||0;if(water.dataset.water==='plus')n=Math.min(12,n+1);if(water.dataset.water==='minus')n=Math.max(0,n-1);if(water.dataset.water==='reset')n=0;update({cups:n});return}
+  const water=e.target.closest('[data-water]');if(water){const {day}=data();let n=Number(day.cups)||0;if(water.dataset.water==='plus')n=Math.min(8,n+1);if(water.dataset.water==='minus')n=Math.max(0,n-1);if(water.dataset.water==='reset')n=0;update({cups:n});return}
   const mood=e.target.closest('[data-mood]');if(mood){update({mood:mood.dataset.mood});return}
   if(e.target.closest('#fn-save-reading')){const title=root.querySelector('#fn-book-title').value.trim();const pages=Math.max(0,Number(root.querySelector('#fn-pages').value)||0);const total=Math.max(1,Number(root.querySelector('#fn-total').value)||1);update({book:title,pages,total})}
  });
