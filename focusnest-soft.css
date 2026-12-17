@@ -1,0 +1,27 @@
+/* FocusNest-inspired soft planner skin: original Suru styling */
+:root{--bg:#fbf7f3;--paper:#fffdfa;--ink:#443e48;--muted:#9b929c;--line:#f0e8e5;--green:#8cae9a;--green2:#edf4ee;--dark:#536f60;--peach:#f8e8df;--blue:#e9eff8;--lilac:#f0eafa;--shadow:0 10px 34px #6e5a5010}
+body{background:radial-gradient(ellipse at 10% 0%,#f9eee9 0,transparent 34%),#fbf8f5;color:var(--ink)}
+.sidebar,.topbar{background:#fffdfa;border-color:#f0e8e5}
+.brand-mark{background:#f4e9e4;color:#a77d78;border-radius:13px}
+.nav button.active{background:#edf3ec;color:#597563}
+.stat,.panel,.home-card,.home-stat{border-color:#f0e8e5;border-radius:18px;box-shadow:0 8px 28px #806d5f0a}
+.btn.primary{background:#809f8a}.btn.soft,.pill{background:#edf4ee;color:#5e7967}
+.home-hero{background:linear-gradient(120deg,#8ba995,#b9c9a9 65%,#e6c8b8)!important;border-radius:25px!important;box-shadow:0 16px 40px #7b998522!important}
+.home-hero h1 em{color:#fff0d9!important}
+.home-stat,.home-card{background:#fffdfa}
+.home-week-note,.home-bottom-strip{background:#f4f1ec}
+.home-progress-ring{background:conic-gradient(#91b09a var(--home-p),#f1eae5 0)}
+@media(max-width:760px){.mobile-nav{background:#fffdfa;border-color:#f0e8e5}.content{padding-top:18px}}
+.fn-reminder-card{background:linear-gradient(135deg,#fffdfa,#f7f0eb);border:1px solid #eee3dc;border-radius:20px;padding:17px;margin:0 0 15px;box-shadow:0 8px 26px #806d5f0a}
+.fn-reminder-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fn-reminder-head h3{font-size:16px;margin:4px 0;color:#514b52}
+.fn-reminder-head p{font-size:10px;color:#a09598;margin:0}
+.fn-reminder-badge{background:#f3e8e2;color:#a47e78;border-radius:30px;padding:7px 10px;font-size:10px;font-weight:800}
+.fn-reminder-form{display:grid;grid-template-columns:1fr 150px auto;gap:8px;margin-top:13px}
+.fn-reminder-form input{min-width:0;border:1px solid #eee4df;border-radius:10px;background:white;padding:10px;color:#554e55;font-size:12px}
+.fn-reminder-form button{border:0;border-radius:10px;background:#819f8b;color:white;font-size:11px;font-weight:800;padding:0 14px}
+.fn-reminder-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.fn-reminder-item{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #f0e8e5;border-radius:11px;padding:8px 10px;font-size:10px;color:#746b72}
+.fn-reminder-item button{border:0;background:#f8eeeb;color:#a47e78;border-radius:7px;padding:4px 7px}
+.fn-reminder-status{font-size:10px;color:#9a8d90;margin-top:9px;line-height:1.5}
+@media(max-width:600px){.fn-reminder-form{grid-template-columns:1fr 125px}.fn-reminder-form button{grid-column:1/-1;padding:10px}.fn-reminder-card{padding:14px}}
